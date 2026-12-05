@@ -17,9 +17,22 @@
       <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" required></div>
       <button class="btn" type="submit" id="authBtn">Sign in</button>
       <p class="auth-err" id="authErr" hidden></p>
+      <p class="auth-note"><button type="button" class="auth-link" id="authForgot">Forgot password?</button></p>
       <p class="auth-note">Private to the two of us. Your data stays in our own database.</p>
     </form>
   </div>
+  <div class="auth" id="resetScreen" hidden>
+    <form class="auth-card" id="resetForm">
+      <div class="auth-mono">B&amp;T</div>
+      <h1>New password</h1>
+      <p class="auth-sub" id="resetSub">Choose a new password for this login.</p>
+      <div class="field"><label for="resetPass">New password</label><input id="resetPass" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="field"><label for="resetPass2">Type it again</label><input id="resetPass2" type="password" autocomplete="new-password" minlength="8" required></div>
+      <button class="btn" type="submit" id="resetBtn">Save password</button>
+      <p class="auth-err" id="resetErr" hidden></p>
+    </form>
+  </div>
+  <style>.auth-link{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}</style>
   <button type="button" class="acct-btn" id="acctBtn" aria-label="Account and backups" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
   <div class="scrim" id="acctScrim" hidden></div>
   <div class="sheet" id="acctSheet" role="dialog" aria-modal="true" aria-labelledby="acctTitle" hidden>
@@ -34,7 +47,7 @@
   const mainIn = document.querySelector(".main-in");
   if (mainIn) mainIn.insertBefore($("emptyBanner"), mainIn.children[1] || null);
 
-  const showErr = m => { const e = $("authErr"); e.textContent = m; e.hidden = !m; };
+  const showErr = m => { const e = $("authErr"); e.textContent = m; e.hidden = !m; e.style.color = ""; };
   if (!configured) { showErr("Setup isn't finished: the database address and key haven't been added to config.js yet."); $("authBtn").disabled = true; }
 
   /* ---------- store ---------- */
@@ -127,8 +140,38 @@
       $("authBtn").disabled = false; $("authBtn").textContent = "Sign in";
     }
   }
+  const hp = new URLSearchParams(location.hash.slice(1));
+  const recovering = sb && hp.get("type") === "recovery" && hp.get("access_token");
+  const linkErr = hp.get("error_description");
+  if (linkErr) { history.replaceState(null, "", location.pathname); setTimeout(() => showErr(/expired|invalid/i.test(linkErr) ? "That reset link has expired. Tap Forgot password? to get a new one." : linkErr), 0); }
+  if (recovering) {
+    history.replaceState(null, "", location.pathname);
+    $("authScreen").hidden = true; $("resetScreen").hidden = false;
+    sb.auth.setSession({ access_token: hp.get("access_token"), refresh_token: hp.get("refresh_token") || "" }).then(({ data, error }) => {
+      if (error || !data.session) { $("resetScreen").hidden = true; $("authScreen").hidden = false; showErr("That reset link has expired. Tap Forgot password? to get a new one."); return; }
+      $("resetSub").textContent = `Choose a new password for ${data.session.user.email}.`; $("resetPass").focus();
+    });
+    $("resetForm").addEventListener("submit", async e => {
+      e.preventDefault(); const er = $("resetErr"); er.hidden = true;
+      const p1 = $("resetPass").value, p2 = $("resetPass2").value;
+      if (p1 !== p2) { er.textContent = "The two passwords don't match."; er.hidden = false; return; }
+      $("resetBtn").disabled = true; $("resetBtn").textContent = "Saving…";
+      const { data, error } = await sb.auth.updateUser({ password: p1 });
+      if (error) { er.textContent = error.message; er.hidden = false; $("resetBtn").disabled = false; $("resetBtn").textContent = "Save password"; return; }
+      $("resetScreen").hidden = true; const { data: sd } = await sb.auth.getSession(); if (sd.session) start(sd.session);
+    });
+  }
+  $("authForgot").onclick = async () => {
+    if (!sb) return; const em = $("authEmail").value.trim().toLowerCase();
+    if (!em) { showErr("Type your email above first, then tap Forgot password? again."); $("authEmail").focus(); return; }
+    $("authForgot").disabled = true;
+    const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
+    $("authForgot").disabled = false;
+    showErr(error ? (/rate|seconds/i.test(error.message) ? "Too many tries. Wait a few minutes, then try again." : error.message) : `Check ${em} for a reset link. It opens this page so you can set a new password.`);
+    $("authErr").style.color = error ? "" : "var(--good)";
+  };
   if (sb) {
-    sb.auth.getSession().then(({ data }) => { if (data && data.session) start(data.session); else { $("authScreen").hidden = false; setTimeout(() => $("authEmail").focus(), 50); } });
+    if (!recovering) sb.auth.getSession().then(({ data }) => { if (data && data.session) start(data.session); else { $("authScreen").hidden = false; setTimeout(() => $("authEmail").focus(), 50); } });
     sb.auth.onAuthStateChange((ev, session) => { if (ev === "SIGNED_OUT") location.reload(); if (ev === "TOKEN_REFRESHED" && session && channel) sb.realtime.setAuth(session.access_token); });
     document.addEventListener("visibilitychange", async () => { if (document.visibilityState === "visible" && document.documentElement.classList.contains("authed")) { try { await loadAll(); emitAll(); refreshAcct(); live(); } catch (e) {} } });
   }
