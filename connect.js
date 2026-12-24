@@ -201,7 +201,7 @@
       const { data: mem, error: me } = await sb.from("members").select("email").eq("email", email.toLowerCase()).maybeSingle();
       if (me) throw err("unavailable", me.message);
       if (!mem) { await sb.auth.signOut(); throw err("not_member", `${email} isn't on the household list. Add it to the members table in Supabase.`); }
-      await loadAll(); live(); syncInbox().then(inboxToast);
+      await loadAll(); live(); syncInbox().then(inboxToast); setInterval(() => { if (document.visibilityState === "visible") syncInbox().then(inboxToast); }, 30000);
       document.documentElement.classList.add("authed");
       $("authScreen").hidden = true; $("acctBtn").hidden = false; refreshAcct();
       resolveReady();
