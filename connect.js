@@ -37,7 +37,7 @@
   <div class="scrim" id="acctScrim" hidden></div>
   <div class="sheet" id="acctSheet" role="dialog" aria-modal="true" aria-labelledby="acctTitle" hidden>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="acctTitle">Account</h2><button type="button" class="icon-btn" id="acctClose" aria-label="Close">✕</button></div>
-    <div class="stat-list"><div><span>Signed in as</span><b id="acctEmail"></b></div><div><span>Live sync</span><b id="acctLive">Connecting…</b></div><div><span>Stored items</span><b id="acctCount"></b></div></div>
+    <div class="stat-list"><div><span>Signed in as</span><b id="acctEmail"></b></div><div><span>Live sync</span><b id="acctLive">Connecting…</b></div><div><span>Stored items</span><b id="acctCount"></b></div><div><span>Claude inbox</span><b id="acctInbox">Not connected</b></div></div>
     <div class="actions"><button type="button" class="btn ghost" id="bkExport">Download backup</button><label class="btn ghost" for="bkFile" style="cursor:pointer">Import backup</label><input type="file" id="bkFile" accept="application/json,.json" hidden></div>
     <p class="note" id="bkNote">A backup is a single file with every entry, budget, account and goal. Importing adds or replaces items with the same ID and never deletes anything.</p>
     <div class="actions" style="justify-content:flex-end"><button type="button" class="btn" id="signOut">Sign out</button></div>
@@ -141,14 +141,14 @@
     const d = new Date(v); if (!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     return null;
   };
-  let inboxBusy = false;
+  let inboxBusy = false; const inboxSay = m => { const e = $("acctInbox"); if (e) e.textContent = m; };
   async function syncInbox() {
     const inbox = coll("settings").get("inbox") || {}, sheet = inbox.sheet;
     if (!sheet || !/^[A-Za-z0-9_-]{20,80}$/.test(sheet) || inboxBusy) return 0; inboxBusy = true;
     try {
       const r = await fetch(`https://docs.google.com/spreadsheets/d/${sheet}/gviz/tq?tqx=out:csv&gid=0&headers=1&t=${Date.now()}`);
-      if (!r.ok) return 0;
-      const rows = csvRows(await r.text()); if (rows.length < 2) return 0;
+      if (!r.ok) { inboxSay(`Sheet error ${r.status}`); return 0; }
+      const rows = csvRows(await r.text()); inboxSay(`Connected · checked ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`); if (rows.length < 2) return 0;
       const H = rows[0].map(h => h.trim().toLowerCase()), col = k => H.indexOf(k);
       const done = new Set(inbox.done || []);
       const add = [];
@@ -164,10 +164,10 @@
       const docs = add.map(x => ({ collection: "txns", id: x.id.replace(/[^A-Za-z0-9_-]/g, "-"), data: x.data, updated_at: now }));
       add.forEach(x => done.add(x.id));
       docs.push({ collection: "settings", id: "inbox", data: { ...inbox, done: [...done], updatedAt: Date.now() }, updated_at: now });
-      const { error } = await sb.from("docs").upsert(docs); if (error) return 0;
+      const { error } = await sb.from("docs").upsert(docs); if (error) { inboxSay("Couldn't save entries"); return 0; }
       docs.forEach(x => { coll(x.collection).set(x.id, x.data); emit(x.collection, x.id); });
       return add.length;
-    } catch (e) { return 0; } finally { inboxBusy = false; }
+    } catch (e) { inboxSay("Can't reach the sheet"); return 0; } finally { inboxBusy = false; }
   }
   const inboxToast = n => { if (!n) return; const t = document.createElement("div"); t.textContent = `Added ${n} ${n === 1 ? "entry" : "entries"} from Claude`; t.style.cssText = "position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1A2B6D;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:.9rem;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.25)"; document.body.appendChild(t); setTimeout(() => t.remove(), 3500); };
 
