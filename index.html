@@ -695,9 +695,16 @@ html:not(.authed) .fab{display:none}
 </form>
 <div id="toast" hidden></div>
 
-<script src="supabase.js?v=20261224c"></script>
-<script src="config.js?v=20261224c"></script>
-<script src="connect.js?v=20261224c"></script>
+<script>
+/* auto-update: if a newer version of the site is live, reload once to pick it up */
+(function(){ const BUILD="20261224d";
+  async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
+  check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
+})();
+</script>
+<script src="supabase.js?v=20261224d"></script>
+<script src="config.js?v=20261224d"></script>
+<script src="connect.js?v=20261224d"></script>
 <script>
 (() => {
 /* ================= constants ================= */
