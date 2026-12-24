@@ -416,6 +416,11 @@ tr.bs-add th,tr.bs-add td{padding:2px 12px 8px 26px}
 body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 img{max-width:100%}
 [hidden]{display:none!important}
+.micfab{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:35;width:58px;height:58px;border-radius:18px;border:0;background:#fff;color:var(--royal);box-shadow:0 10px 26px -10px rgba(30,64,200,.55);cursor:pointer;display:grid;place-items:center}
+.micfab svg{width:26px;height:26px}
+.micfab.on{background:#E5484D;color:#fff;animation:micp 1.2s ease-in-out infinite}
+@keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.5)}50%{box-shadow:0 0 0 12px rgba(229,72,77,0)}}
+html:not(.authed) .micfab{display:none}
 html:not(.authed) .fab{display:none}
 .auth{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:var(--rail);background-image:radial-gradient(120% 70% at 0% 0%,rgba(61,99,255,.6),transparent 60%),radial-gradient(80% 50% at 100% 100%,rgba(226,162,59,.22),transparent 70%)}
 .auth-card{width:min(400px,100%);background:var(--surface);border-radius:22px;padding:28px 24px;display:grid;gap:14px;box-shadow:0 30px 80px -24px rgba(0,0,0,.55)}
@@ -659,6 +664,7 @@ html:not(.authed) .fab{display:none}
   </div></main>
 </div>
 
+<button class="micfab" id="micFab" type="button" aria-label="Say an entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <button class="fab" data-add aria-label="Log an entry">+</button>
 <div class="scrim" id="scrim" hidden></div>
 <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden autocomplete="off">
@@ -689,9 +695,9 @@ html:not(.authed) .fab{display:none}
 </form>
 <div id="toast" hidden></div>
 
-<script src="supabase.js?v=20261224b"></script>
-<script src="config.js?v=20261224b"></script>
-<script src="connect.js?v=20261224b"></script>
+<script src="supabase.js?v=20261224c"></script>
+<script src="config.js?v=20261224c"></script>
+<script src="connect.js?v=20261224c"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -984,9 +990,9 @@ function openSheet(t,pre){
   $("txAmt").value=t?t.amount:""; $("txDate").value=t?t.date:(S.month===THIS_MONTH?TODAY:`${S.month}-01`); $("txNote").value=t?.note||"";
   if(pre){ S.sheet.type=pre.type; S.sheet.cat=pre.category; S.sheet.who=pre.who; $("txAmt").value=pre.amount; $("txDate").value=pre.date; $("txNote").value=pre.note; }
   $("sheetTitle").textContent=t?"Edit entry":"Log an entry"; $("txSave").textContent=t?"Save changes":"Save entry"; $("txDelete").hidden=!t; $("txDelete").textContent="Delete"; $("txDelete").classList.remove("confirm");
-  sheetSync(); $("scrim").hidden=false; $("sheet").hidden=false; document.querySelector(".fab").hidden=true; setTimeout(()=>$("txAmt").focus(),30);
+  sheetSync(); $("scrim").hidden=false; $("sheet").hidden=false; document.querySelector(".fab").hidden=true; $("micFab").hidden=true; setTimeout(()=>$("txAmt").focus(),30);
 }
-function closeSheet(){ $("scrim").hidden=true; $("sheet").hidden=true; document.querySelector(".fab").hidden=false; }
+function closeSheet(){ $("scrim").hidden=true; $("sheet").hidden=true; document.querySelector(".fab").hidden=false; $("micFab").hidden=false; }
 function sheetSync(){
   document.querySelectorAll("#txType button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.sheet.type));
   document.querySelectorAll("#txWho button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.sheet.who));
@@ -1018,6 +1024,79 @@ $("sheet").onsubmit=async e=>{
 };
 $("txDelete").onclick=async()=>{ const b=$("txDelete"); if(!b.classList.contains("confirm")){ b.classList.add("confirm"); b.textContent="Tap again to delete"; return; } const ed=S.sheet.edit; if(!ed) return; if(ed.billId&&ed.dueDate){ const b=S.bills.find(x=>x.id===ed.billId); if(b&&b.mode==="auto") await write(db=>db.doc("bills/"+b.id).update({skip:[...new Set([...(b.skip||[]),ed.dueDate])]})); } const ok = ed._hist ? await write(db=>db.doc("history/"+ed._hist).update({entries:histEntries(ed._hist).filter(x=>x.id!==ed.id)}),"Entry deleted") : await write(db=>db.doc("txns/"+ed.id).delete(),"Entry deleted"); if(ok) closeSheet(); };
 
+
+/* ================= VOICE ENTRY ================= */
+const VOICE_ALIASES=[
+  [/(pa-?gas\b|nagpa-?gas|magpa-?gas)|\b(gas|gasolina|gasoline|diesel|petron|shell|caltex|toll|tolls|easytrip|autosweep|skyway|parking|park|terrie|car wash|carwash|vulcaniz\w*)\b/i,["Terrie","Other Transport"]],
+  [/\b(grab|taxi|angkas|jeep|mrt|lrt|commute)\b/i,["Other Transport","Terrie"]],
+  [/\b(grocer\w*|grocery|pamalengke|palengke|supermarket|s&r|landers|puregold)\b/i,["Groceries"]],
+  [/\b(date|dates|movie|sine)\b/i,["Dates & Activities"]],
+  [/\b(friends?|barkada|tropa)\b/i,["Friends"]],
+  [/\b(pagkain|kumain|food|kain|lunch|dinner|breakfast|merienda|coffee|kape|snack|drinks?|restaurant|jollibee|mcdo)\b/i,["Food & Drink","Dates & Activities"]],
+  [/\b(bills?|bayarin|meralco|electric\w*|kuryente|water|tubig|internet|wifi|rent|upa|globe|smart|pldt|netflix|spotify|subscription)\b/i,["Bills","Utilities","Housing"]],
+  [/\b(travel|hotel|flight|airbnb|trip|biyahe)\b/i,["Travel"]],
+  [/\b(beauty|haircut|gupit|salon|nails?|spa|skincare)\b/i,["Beauty"]],
+  [/\b(shopping|shopee|lazada|clothes|damit|shoes|uniqlo)\b/i,["Shopping"]],
+  [/\b(health|doctor|doktor|medicine|gamot|pharmacy|hospital|dentist|pickleball|gym)\b/i,["Health"]],
+  [/\b(gifts?|regalo)\b/i,["Gifts"]],
+  [/\b(celebrat\w*|birthday|anniversary|christmas|pasko)\b/i,["BT Celebrations","Gifts"]],
+  [/\b(business|kyoto|matcha)\b/i,["Business"]]
+];
+const VOICE_NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+function voiceWordsToNum(t){
+  return t.replace(/\b((?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|and|[\s-])+)\b/gi,m=>{
+    const w=m.toLowerCase().split(/[\s-]+/).filter(x=>x&&x!=="and"); if(!w.some(x=>x in VOICE_NUM)) return m;
+    let total=0,cur=0; for(const x of w){ if(x in VOICE_NUM) cur+=VOICE_NUM[x]; else if(x==="hundred") cur=(cur||1)*100; else if(x==="thousand"){ total+=(cur||1)*1000; cur=0; } }
+    return " "+(total+cur)+" ";
+  });
+}
+const TL_NUM={isa:1,isang:1,dalawa:2,dalawang:2,tatlo:3,tatlong:3,apat:4,lima:5,limang:5,anim:6,pito:7,pitong:7,walo:8,walong:8,siyam:9,sampu:10,sampung:10};
+function tagalogToNum(t){
+  // e.g. "isang libo", "limang daan", "dalawang libo't limang daan", "sanlibo"
+  t=t.replace(/\bsanlibo\b/gi,"isang libo").replace(/\bsandaan\b/gi,"isang daan").replace(/\b(\w+)\s+na\s+(daan|raan|libo)\b/gi,"$1 $2").replace(/'t\b/g," at");
+  return t.replace(/\b((?:isa|isang|dalawa|dalawang|tatlo|tatlong|apat|lima|limang|anim|pito|pitong|walo|walong|siyam|sampu|sampung|daan|raan|libo|at|\s)+)\b/gi,m=>{
+    const w=m.toLowerCase().split(/\s+/).filter(x=>x&&x!=="at"); if(!w.some(x=>x in TL_NUM)||!w.some(x=>/^(daan|raan|libo)$/.test(x))&&w.length<2) return m;
+    let total=0,cur=0; for(const x of w){ if(x in TL_NUM) cur+=TL_NUM[x]; else if(x==="daan"||x==="raan") cur=(cur||1)*100; else if(x==="libo"){ total+=(cur||1)*1000; cur=0; } }
+    return " "+(total+cur)+" ";
+  });
+}
+function parseVoice(raw){
+  let t=" "+voiceWordsToNum(tagalogToNum(raw))+" ";
+  let amount=null; const m=t.match(/(?:₱|php|p)?\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k\b|thousand\b)?/i);
+  if(m){ amount=parseFloat(m[1].replace(/,/g,"")); if(m[2]) amount*=1000; }
+  const type=/\b(income|sweldo|salary|sahod|received|natanggap|bonus|commission|refund)\b/i.test(t)?"income":"expense";
+  const list=type==="income"?INC_CATS:expCats().map(c=>c.name);
+  let category=list.find(c=>t.toLowerCase().includes(c.toLowerCase()));
+  if(!category&&type==="expense"){ for(const [re,cands] of VOICE_ALIASES){ if(re.test(t)){ category=cands.find(c=>list.includes(c)); if(category) break; } } }
+  let who=null; if(/\b(tintin|steph|stephanie)\b/i.test(t)) who="Tintin"; else if(/\b(bryle|gab|gabriel)\b/i.test(t)) who="Bryle"; else if(/\b(joint|both|tayo|kami|natin|namin|we)\b/i.test(t)) who="Joint";
+  if(!who){ const em=(document.getElementById("acctEmail")||{}).textContent||""; who=/angstephh/i.test(em)?"Tintin":/gabrielmjocson/i.test(em)?"Bryle":(S.sheet.who||"Joint"); }
+  let date=TODAY; if(/\b(yesterday|kahapon)\b/i.test(t)){ const d=new Date(now); d.setDate(d.getDate()-1); date=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+  let note=t.replace(/\bpaki-?/gi," ").replace(/(?:₱|php)\s*/gi,"").replace(/\b\d[\d,]*(?:\.\d+)?\s*(k|thousand)?\b/gi,"")
+    .replace(/\b(input|add|log|please|pls|paki|pakilagay|ilagay|lagay|lagyan|ilista|lista|isulat|pesos?|piso|php|under|sa|ng|nang|for|expense|gastos|gastusin|income|category|kasi|today|ngayon|kanina|yesterday|kahapon|by|paid|bayad|nagbayad|binayaran|i|spent|nagastos|ginastos|ko|mo|na|yung|ung|ang|si|ni|kay|para|po|naman|nga|lang|ito|iyan|yan|daw|ha|eh|ay|and|tapos|pero|ako|kami|tayo|bumili|binili)\b/gi," ")
+    .replace(/\b(tintin|steph|bryle|gab|joint)\b/gi," ").replace(/\s+/g," ").trim();
+  if(category) note=note.replace(new RegExp("\\b"+category.replace(/[.*+?^${}()|[\]\\&]/g,"\\$&")+"\\b","i"),"").replace(/\s+/g," ").trim();
+  note=note.replace(/^[\s\-,.]+|[\s\-,.]+$/g,"").replace(/\b(nag|mag)pa-?(\w)/i,"$2");
+  note=note?note.charAt(0).toUpperCase()+note.slice(1):"";
+  return {type,amount,category:category||(list.includes("Miscellaneous")?"Miscellaneous":list[0]),who,date,note:note.slice(0,140)};
+}
+function voiceOpen(text){
+  const p=parseVoice(text);
+  openSheet(null,{type:p.type,category:p.category,who:p.who,amount:p.amount||"",date:p.date,note:p.note});
+  $("sheetTitle").textContent="Check and save";
+  toast(p.amount?`Heard: "${text}"`:`Heard "${text}". Add the amount.`);
+}
+(function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition, btn=$("micFab"); let rec=null, got=false;
+  btn.onclick=()=>{
+    if(rec){ rec.stop(); return; }
+    if(!SR){ const t=window.prompt("Say or type the entry, e.g. \"958 gas\" or \"1,200 groceries Tintin\""); if(t&&t.trim()) voiceOpen(t.trim()); return; }
+    rec=new SR(); rec.lang="fil-PH"; rec.interimResults=false; rec.maxAlternatives=1; got=false;
+    rec.onresult=e=>{ got=true; const t=e.results[0][0].transcript; voiceOpen(t); };
+    rec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") toast("Allow microphone access for this site to use voice."); else if(e.error==="no-speech") toast("Didn't catch that. Tap the mic and try again."); };
+    rec.onend=()=>{ btn.classList.remove("on"); rec=null; };
+    try{ rec.start(); btn.classList.add("on"); toast("Listening… e.g. \"958 gas\""); }catch(e){ rec=null; toast("Voice isn't available here."); }
+  };
+})();
 /* ================= BUDGET & BILLS ================= */
 function renderBudget(){
   const k=S.month, cats=expCats(), cs=catSpend(k), T=totals(k), pf=paceFrac(k), tb=sum(cats,c=>c.amount), inc=Number(S.plan.income)||0, rate=(Number(S.plan.rate)||20)/100;
