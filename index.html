@@ -697,14 +697,14 @@ html:not(.authed) .fab{display:none}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261224g";
+(function(){ const BUILD="20261224h";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261224g"></script>
-<script src="config.js?v=20261224g"></script>
-<script src="connect.js?v=20261224g"></script>
+<script src="supabase.js?v=20261224h"></script>
+<script src="config.js?v=20261224h"></script>
+<script src="connect.js?v=20261224h"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -1098,12 +1098,16 @@ function voiceOpen(text){
   btn.onclick=()=>{
     if(rec){ try{ rec.stop(); }catch(e){} return; }
     if(!SR||localStorage.getItem("bt-voice-typed")==="1"){ typed(); return; }
-    rec=new SR(); rec.lang="fil-PH"; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1; got=false;
+    const lang=(()=>{ try{ return localStorage.getItem("bt-voice-lang")||"fil-PH"; }catch(e){ return "fil-PH"; } })();
+    rec=new SR(); rec.lang=lang; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=3; got=false;
     let heard="", silence=null, maxT=null, fallback=false;
     const finish=()=>{ clearTimeout(silence); clearTimeout(maxT); if(got) return; got=true; try{ rec&&rec.stop(); }catch(e){} btn.classList.remove("on"); if(heard.trim()) voiceOpen(heard.trim()); };
-    rec.onresult=e=>{ heard=[...e.results].map(r=>r[0].transcript).join(" "); clearTimeout(silence);
+    const score=t=>{ const p=parseVoice(t); return (p.amount?2:0)+(p.category&&p.category!=="Miscellaneous"?1:0); };
+    rec.onresult=e=>{ const res=[...e.results]; const n=Math.max(...res.map(r=>r.length||1));
+      let best="",bs=-1; for(let k=0;k<n;k++){ const t=res.map(r=>(r[k]||r[0]).transcript).join(" "); const sc=score(t); if(sc>bs){bs=sc;best=t;} }
+      heard=best; clearTimeout(silence);
       if([...e.results].every(r=>r.isFinal)) finish(); else silence=setTimeout(finish,1400); };
-    rec.onerror=e=>{ if(e.error==="no-speech"||e.error==="aborted"){ if(!heard) toast("Didn't catch that. Tap the mic and try again."); } else fallback=true; };
+    rec.onerror=e=>{ if(e.error==="language-not-supported"&&lang!=="en-PH"){ try{ localStorage.setItem("bt-voice-lang","en-PH"); }catch(x){} got=true; toast("Switching voice to English (PH). Tap the mic again."); return; } if(e.error==="no-speech"||e.error==="aborted"){ if(!heard) toast("Didn't catch that. Tap the mic and try again."); } else fallback=true; };
     rec.onend=()=>{ btn.classList.remove("on"); const r=rec; rec=null; if(!got&&heard.trim()) finish(); else if(fallback&&!got&&!heard) typed(); clearTimeout(maxT); };
     maxT=setTimeout(finish,12000);
     try{ rec.start(); btn.classList.add("on"); toast("Listening… e.g. \"958 gas\""); }catch(e){ rec=null; toast("Voice isn't available here."); }
