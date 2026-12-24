@@ -697,14 +697,14 @@ html:not(.authed) .fab{display:none}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261224j";
+(function(){ const BUILD="20261224k";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261224j"></script>
-<script src="config.js?v=20261224j"></script>
-<script src="connect.js?v=20261224j"></script>
+<script src="supabase.js?v=20261224k"></script>
+<script src="config.js?v=20261224k"></script>
+<script src="connect.js?v=20261224k"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -1076,6 +1076,7 @@ function parseVoice(raw){
   let category=list.find(c=>t.toLowerCase().includes(c.toLowerCase()));
   if(!category&&type==="expense"){ for(const [re,cands] of VOICE_ALIASES){ if(re.test(t)){ category=cands.find(c=>list.includes(c)); if(category) break; } } }
   let who=null; if(/\b(tintin|steph|stephanie)\b/i.test(t)) who="Tintin"; else if(/\b(bryle|gab|gabriel)\b/i.test(t)) who="Bryle"; else if(/\b(joint|both|tayo|kami|natin|namin|we)\b/i.test(t)) who="Joint";
+  const whoSaid=!!who;
   if(!who){ const em=(document.getElementById("acctEmail")||{}).textContent||""; who=/angstephh/i.test(em)?"Tintin":/gabrielmjocson/i.test(em)?"Bryle":(S.sheet.who||"Joint"); }
   let date=TODAY; if(/\b(yesterday|kahapon)\b/i.test(t)){ const d=new Date(now); d.setDate(d.getDate()-1); date=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
   let note=t.replace(/\bpaki-?/gi," ").replace(/(?:₱|php)\s*/gi,"").replace(/\b\d[\d,]*(?:\.\d+)?\s*(k|thousand)?\b/gi,"")
@@ -1084,10 +1085,30 @@ function parseVoice(raw){
   if(category) note=note.replace(new RegExp("\\b"+category.replace(/[.*+?^${}()|[\]\\&]/g,"\\$&")+"\\b","i"),"").replace(/\s+/g," ").trim();
   note=note.replace(/^[\s\-,.]+|[\s\-,.]+$/g,"").replace(/\b(nag|mag)pa-?(\w)/i,"$2");
   note=note?note.charAt(0).toUpperCase()+note.slice(1):"";
-  return {matched:!!category,type,amount,category:category||(list.includes("Miscellaneous")?"Miscellaneous":list[0]),who,date,note:note.slice(0,140)};
+  return {whoSaid,matched:!!category,type,amount,category:category||(list.includes("Miscellaneous")?"Miscellaneous":list[0]),who,date,note:note.slice(0,140)};
+}
+function voiceAsk(q, opts, input){
+  return new Promise(res=>{
+    let w=$("vAsk"); if(!w){ w=document.createElement("div"); w.id="vAsk"; w.style.cssText="position:fixed;inset:0;z-index:80;background:rgba(12,20,60,.45);display:flex;align-items:flex-end;justify-content:center"; document.body.appendChild(w); }
+    const chips=(opts||[]).map(o=>`<button type="button" class="chip" data-v="${esc(o)}" style="margin:4px">${esc(o)}</button>`).join("");
+    w.innerHTML=`<div style="background:var(--bg,#fff);width:min(560px,100%);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.25)">
+      <div style="font-weight:800;font-size:1.05rem;margin-bottom:10px">${esc(q)}</div>
+      ${input?`<form id="vAskF" style="display:flex;gap:8px;margin-bottom:8px"><input id="vAskI" inputmode="decimal" placeholder="e.g. 50" style="flex:1;font-size:1.1rem;padding:10px 12px;border-radius:12px;border:1px solid #c9d1ea"><button class="btn" type="submit">OK</button></form>`:""}
+      <div style="display:flex;flex-wrap:wrap;margin:0 -4px">${chips}</div>
+      <div style="text-align:right;margin-top:10px"><button type="button" id="vAskX" class="btn ghost">Cancel</button></div></div>`;
+    w.hidden=false;
+    const done=v=>{ w.hidden=true; w.innerHTML=""; res(v); };
+    w.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>done(b.dataset.v));
+    $("vAskX").onclick=()=>done(null); w.onclick=e=>{ if(e.target===w) done(null); };
+    if(input){ const i=$("vAskI"); setTimeout(()=>i.focus(),50); $("vAskF").onsubmit=e=>{ e.preventDefault(); done(i.value); }; }
+  });
 }
 async function voiceOpen(text){
   const p=parseVoice(text);
+  // ask for whatever is missing
+  if(!(p.amount>0)){ const a=await voiceAsk(`How much was it?${p.note?" ("+p.note+")":""}`,[],true); if(a==null) return; const n=parseFloat(String(a).replace(/[^0-9.]/g,"")); if(!(n>0)){ toast("No amount, so nothing was saved."); return; } p.amount=n; }
+  if(!p.matched){ const list=p.type==="income"?INC_CATS:expCats().map(c=>c.name); const c=await voiceAsk(`Which category for ${peso(p.amount)}${p.note?" · "+p.note:""}?`,list); if(c==null) return; p.category=c; p.matched=true; }
+  if(!p.whoSaid){ const w=await voiceAsk(`Who paid the ${peso(p.amount)} (${p.category})?`,["Bryle","Tintin","Joint"]); if(w==null) return; p.who=w; }
   if(p.amount>0&&p.matched){
     const id="v"+Date.now().toString(36), body={type:p.type,date:p.date,amount:p.amount,category:p.category,who:p.who,note:p.note,nw:null,source:"voice",createdAt:Date.now()};
     const ok=await write(db=>db.doc("txns/"+id).set(body));
