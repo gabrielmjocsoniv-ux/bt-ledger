@@ -697,14 +697,14 @@ html:not(.authed) .fab{display:none}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261224h";
+(function(){ const BUILD="20261224i";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261224h"></script>
-<script src="config.js?v=20261224h"></script>
-<script src="connect.js?v=20261224h"></script>
+<script src="supabase.js?v=20261224i"></script>
+<script src="config.js?v=20261224i"></script>
+<script src="connect.js?v=20261224i"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -1084,10 +1084,22 @@ function parseVoice(raw){
   if(category) note=note.replace(new RegExp("\\b"+category.replace(/[.*+?^${}()|[\]\\&]/g,"\\$&")+"\\b","i"),"").replace(/\s+/g," ").trim();
   note=note.replace(/^[\s\-,.]+|[\s\-,.]+$/g,"").replace(/\b(nag|mag)pa-?(\w)/i,"$2");
   note=note?note.charAt(0).toUpperCase()+note.slice(1):"";
-  return {type,amount,category:category||(list.includes("Miscellaneous")?"Miscellaneous":list[0]),who,date,note:note.slice(0,140)};
+  return {matched:!!category,type,amount,category:category||(list.includes("Miscellaneous")?"Miscellaneous":list[0]),who,date,note:note.slice(0,140)};
 }
-function voiceOpen(text){
+async function voiceOpen(text){
   const p=parseVoice(text);
+  if(p.amount>0&&p.matched){
+    const id="v"+Date.now().toString(36), body={type:p.type,date:p.date,amount:p.amount,category:p.category,who:p.who,note:p.note,nw:null,source:"voice",createdAt:Date.now()};
+    const ok=await write(db=>db.doc("txns/"+id).set(body));
+    if(ok){
+      if(p.date.slice(0,7)!==S.month){ S.month=p.date.slice(0,7); render(); }
+      const t=$("toast"); t.innerHTML=`Saved ${peso(p.amount)} · ${esc(p.category)}${p.note?" · "+esc(p.note):""} · ${esc(p.who)} <button type="button" id="vUndo" style="margin-left:10px;background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">Undo</button> <button type="button" id="vEdit" style="margin-left:6px;background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">Edit</button>`;
+      t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,6000);
+      $("vUndo").onclick=async()=>{ t.hidden=true; await write(db=>db.doc("txns/"+id).delete(),"Removed"); };
+      $("vEdit").onclick=()=>{ t.hidden=true; const tx=S.txns.find(x=>x.id===id); if(tx) openSheet(tx); };
+      return;
+    }
+  }
   openSheet(null,{type:p.type,category:p.category,who:p.who,amount:p.amount||"",date:p.date,note:p.note});
   $("sheetTitle").textContent="Check and save";
   toast(p.amount?`Heard: "${text}"`:`Heard "${text}". Add the amount.`);
