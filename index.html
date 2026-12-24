@@ -697,14 +697,14 @@ html:not(.authed) .fab{display:none}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261224d";
+(function(){ const BUILD="20261224e";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261224d"></script>
-<script src="config.js?v=20261224d"></script>
-<script src="connect.js?v=20261224d"></script>
+<script src="supabase.js?v=20261224e"></script>
+<script src="config.js?v=20261224e"></script>
+<script src="connect.js?v=20261224e"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -1094,13 +1094,15 @@ function voiceOpen(text){
 }
 (function(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition, btn=$("micFab"); let rec=null, got=false;
+  function typed(){ try{ localStorage.setItem("bt-voice-typed","1"); }catch(e){} const t=window.prompt("Tap the mic on your keyboard and say it, or type it. e.g. \"lagay mo 958 gas\""); if(t&&t.trim()) voiceOpen(t.trim()); }
   btn.onclick=()=>{
     if(rec){ rec.stop(); return; }
-    if(!SR){ const t=window.prompt("Say or type the entry, e.g. \"958 gas\" or \"1,200 groceries Tintin\""); if(t&&t.trim()) voiceOpen(t.trim()); return; }
+    if(!SR||localStorage.getItem("bt-voice-typed")==="1"){ typed(); return; }
     rec=new SR(); rec.lang="fil-PH"; rec.interimResults=false; rec.maxAlternatives=1; got=false;
     rec.onresult=e=>{ got=true; const t=e.results[0][0].transcript; voiceOpen(t); };
-    rec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") toast("Allow microphone access for this site to use voice."); else if(e.error==="no-speech") toast("Didn't catch that. Tap the mic and try again."); };
-    rec.onend=()=>{ btn.classList.remove("on"); rec=null; };
+    let fallback=false;
+    rec.onerror=e=>{ if(e.error==="no-speech"||e.error==="aborted") toast("Didn't catch that. Tap the mic and try again."); else fallback=true; };
+    rec.onend=()=>{ btn.classList.remove("on"); rec=null; if(fallback&&!got) typed(); };
     try{ rec.start(); btn.classList.add("on"); toast("Listening… e.g. \"958 gas\""); }catch(e){ rec=null; toast("Voice isn't available here."); }
   };
 })();
