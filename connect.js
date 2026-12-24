@@ -121,6 +121,56 @@
   } };
   window.claude = { use: async n => n === "db" ? (await ready, db) : n === "downloads" ? downloads : null };
 
+  /* ---------- inbox: entries Claude adds to a Google Sheet ---------- */
+  function csvRows(t) {
+    const rows = []; let row = [], f = "", q = false;
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i];
+      if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+      else if (ch === '"') q = true; else if (ch === ",") { row.push(f); f = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && t[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+      else f += ch;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  const isoDay = v => {
+    v = (v || "").trim(); let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+    m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+    const d = new Date(v); if (!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return null;
+  };
+  let inboxBusy = false;
+  async function syncInbox() {
+    const inbox = coll("settings").get("inbox") || {}, sheet = inbox.sheet;
+    if (!sheet || !/^[A-Za-z0-9_-]{20,80}$/.test(sheet) || inboxBusy) return 0; inboxBusy = true;
+    try {
+      const r = await fetch(`https://docs.google.com/spreadsheets/d/${sheet}/gviz/tq?tqx=out:csv&gid=0&headers=1&t=${Date.now()}`);
+      if (!r.ok) return 0;
+      const rows = csvRows(await r.text()); if (rows.length < 2) return 0;
+      const H = rows[0].map(h => h.trim().toLowerCase()), col = k => H.indexOf(k);
+      const done = new Set(inbox.done || []);
+      const add = [];
+      rows.slice(1).forEach(c => {
+        const id = (c[col("id")] || "").trim(); if (!id || done.has(id)) return;
+        const amount = Number(String(c[col("amount")] || "").replace(/[^0-9.\-]/g, "")), date = isoDay(c[col("date")]);
+        if (!amount || !date) return;
+        const type = /income/i.test(c[col("type")] || "") ? "income" : "expense";
+        add.push({ id, data: { type, date, amount: Math.abs(amount), category: (c[col("category")] || "Miscellaneous").trim(), who: (c[col("who")] || "Joint").trim(), note: (c[col("note")] || "").trim(), nw: "Need", source: "Claude", createdAt: Date.now() } });
+      });
+      if (!add.length) return 0;
+      const now = new Date().toISOString();
+      const docs = add.map(x => ({ collection: "txns", id: x.id.replace(/[^A-Za-z0-9_-]/g, "-"), data: x.data, updated_at: now }));
+      add.forEach(x => done.add(x.id));
+      docs.push({ collection: "settings", id: "inbox", data: { ...inbox, done: [...done], updatedAt: Date.now() }, updated_at: now });
+      const { error } = await sb.from("docs").upsert(docs); if (error) return 0;
+      docs.forEach(x => { coll(x.collection).set(x.id, x.data); emit(x.collection, x.id); });
+      return add.length;
+    } catch (e) { return 0; } finally { inboxBusy = false; }
+  }
+  const inboxToast = n => { if (!n) return; const t = document.createElement("div"); t.textContent = `Added ${n} ${n === 1 ? "entry" : "entries"} from Claude`; t.style.cssText = "position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1A2B6D;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:.9rem;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.25)"; document.body.appendChild(t); setTimeout(() => t.remove(), 3500); };
+
   /* ---------- session ---------- */
   let email = "";
   function refreshAcct() { if ($("acctCount")) $("acctCount").textContent = total().toLocaleString(); $("emptyBanner").hidden = total() > 0; }
@@ -131,7 +181,7 @@
       const { data: mem, error: me } = await sb.from("members").select("email").eq("email", email.toLowerCase()).maybeSingle();
       if (me) throw err("unavailable", me.message);
       if (!mem) { await sb.auth.signOut(); throw err("not_member", `${email} isn't on the household list. Add it to the members table in Supabase.`); }
-      await loadAll(); live();
+      await loadAll(); live(); syncInbox().then(inboxToast);
       document.documentElement.classList.add("authed");
       $("authScreen").hidden = true; $("acctBtn").hidden = false; refreshAcct();
       resolveReady();
@@ -173,7 +223,7 @@
   if (sb) {
     if (!recovering) sb.auth.getSession().then(({ data }) => { if (data && data.session) start(data.session); else { $("authScreen").hidden = false; setTimeout(() => $("authEmail").focus(), 50); } });
     sb.auth.onAuthStateChange((ev, session) => { if (ev === "SIGNED_OUT") location.reload(); if (ev === "TOKEN_REFRESHED" && session && channel) sb.realtime.setAuth(session.access_token); });
-    document.addEventListener("visibilitychange", async () => { if (document.visibilityState === "visible" && document.documentElement.classList.contains("authed")) { try { await loadAll(); emitAll(); refreshAcct(); live(); } catch (e) {} } });
+    document.addEventListener("visibilitychange", async () => { if (document.visibilityState === "visible" && document.documentElement.classList.contains("authed")) { try { await loadAll(); emitAll(); refreshAcct(); live(); syncInbox().then(inboxToast); } catch (e) {} } });
   }
   $("authForm").addEventListener("submit", async e => {
     e.preventDefault(); if (!sb) return; showErr("");
@@ -203,7 +253,7 @@
         const { error } = await sb.from("docs").upsert(docs.slice(i, i + 100).map(x => ({ collection: x.collection, id: x.id, data: x.data, updated_at: new Date().toISOString() })));
         if (error) throw mapErr(error);
       }
-      await loadAll(); emitAll(); refreshAcct(); say(`Imported ${docs.length} items. Everything is in.`);
+      await loadAll(); emitAll(); refreshAcct(); say(`Imported ${docs.length} items. Everything is in.`); syncInbox().then(inboxToast);
     } catch (e) { say(e.code === "invalid_argument" ? "This login isn't allowed to save. Check the members list in Supabase." : (e.message || "Import failed.")); }
   }
   $("bkFile").onchange = e => { importFile(e.target.files[0], $("bkNote")); e.target.value = ""; };
