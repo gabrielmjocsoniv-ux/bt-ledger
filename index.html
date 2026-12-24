@@ -697,14 +697,14 @@ html:not(.authed) .fab{display:none}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261224i";
+(function(){ const BUILD="20261224j";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261224i"></script>
-<script src="config.js?v=20261224i"></script>
-<script src="connect.js?v=20261224i"></script>
+<script src="supabase.js?v=20261224j"></script>
+<script src="config.js?v=20261224j"></script>
+<script src="connect.js?v=20261224j"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -1106,10 +1106,11 @@ async function voiceOpen(text){
 }
 (function(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition, btn=$("micFab"); let rec=null, got=false;
-  function typed(){ try{ localStorage.setItem("bt-voice-typed","1"); }catch(e){} const t=window.prompt("Tap the mic on your keyboard and say it, or type it. e.g. \"lagay mo 958 gas\""); if(t&&t.trim()) voiceOpen(t.trim()); }
+  function typed(){ try{ localStorage.setItem("bt-voice-typed","1"); }catch(e){} const t=window.prompt("Tap the 🎤 on your keyboard, say it, then tap OK.\ne.g. \"gas 50\" or \"lagay mo isang libo sa kuryente\""); if(t&&t.trim()) voiceOpen(t.trim()); }
   btn.onclick=()=>{
     if(rec){ try{ rec.stop(); }catch(e){} return; }
-    if(!SR||localStorage.getItem("bt-voice-typed")==="1"){ typed(); return; }
+    const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    if(!SR||iOS||localStorage.getItem("bt-voice-typed")==="1"){ typed(); return; }
     const lang=(()=>{ try{ return localStorage.getItem("bt-voice-lang")||"fil-PH"; }catch(e){ return "fil-PH"; } })();
     rec=new SR(); rec.lang=lang; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=3; got=false;
     let heard="", silence=null, maxT=null, fallback=false;
