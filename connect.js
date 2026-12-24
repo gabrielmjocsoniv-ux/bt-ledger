@@ -141,14 +141,34 @@
     const d = new Date(v); if (!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     return null;
   };
+  function inboxJsonp(sheet) {
+    return new Promise((resolve, reject) => {
+      const cb = "__btInbox" + Date.now(), el = document.createElement("script");
+      const done = () => { delete window[cb]; el.remove(); };
+      const timer = setTimeout(() => { done(); reject(new Error("timeout")); }, 15000);
+      window[cb] = res => {
+        clearTimeout(timer); done();
+        try {
+          const t = res.table, cell = c => { if (!c || c.v == null) return ""; const m = typeof c.v === "string" && c.v.match(/^Date\((\d+),(\d+),(\d+)/); return m ? `${m[1]}-${String(+m[2] + 1).padStart(2, "0")}-${m[3].padStart(2, "0")}` : (typeof c.v === "number" ? String(c.v) : String(c.f != null ? c.f : c.v)); };
+          resolve([t.cols.map(c => c.label || ""), ...t.rows.map(r => (r.c || []).map(cell))]);
+        } catch (e) { reject(e); }
+      };
+      el.onerror = () => { clearTimeout(timer); done(); reject(new Error("blocked")); };
+      el.src = `https://docs.google.com/spreadsheets/d/${sheet}/gviz/tq?tqx=out:json;responseHandler:${cb}&gid=0&headers=1&t=${Date.now()}`;
+      document.head.appendChild(el);
+    });
+  }
   let inboxBusy = false; const inboxSay = m => { const e = $("acctInbox"); if (e) e.textContent = m; };
   async function syncInbox() {
     const inbox = coll("settings").get("inbox") || {}, sheet = inbox.sheet;
     if (!sheet || !/^[A-Za-z0-9_-]{20,80}$/.test(sheet) || inboxBusy) return 0; inboxBusy = true;
     try {
-      const r = await fetch(`https://docs.google.com/spreadsheets/d/${sheet}/gviz/tq?tqx=out:csv&gid=0&headers=1&t=${Date.now()}`);
-      if (!r.ok) { inboxSay(`Sheet error ${r.status}`); return 0; }
-      const rows = csvRows(await r.text()); inboxSay(`Connected · checked ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`); if (rows.length < 2) return 0;
+      let rows;
+      try {
+        const r = await fetch(`https://docs.google.com/spreadsheets/d/${sheet}/gviz/tq?tqx=out:csv&gid=0&headers=1&t=${Date.now()}`);
+        if (!r.ok) throw new Error("http " + r.status);
+        rows = csvRows(await r.text());
+      } catch (e) { rows = await inboxJsonp(sheet); } inboxSay(`Connected · checked ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`); if (rows.length < 2) return 0;
       const H = rows[0].map(h => h.trim().toLowerCase()), col = k => H.indexOf(k);
       const done = new Set(inbox.done || []);
       const add = [];
