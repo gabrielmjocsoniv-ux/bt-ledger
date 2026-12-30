@@ -370,6 +370,7 @@ table.bs th.sel{background:var(--gold);color:#1A1405}
 table.bs th.sel small{display:block;font-size:.6rem;letter-spacing:.06em;opacity:.8}
 table.bs td.sel{background:color-mix(in srgb,var(--gold) 12%,var(--surface))}
 table.bs td.sel small{display:block;font-size:.68rem;font-weight:700;margin-top:2px;white-space:nowrap}
+.bs-fx{font-size:.72rem;font-weight:800;color:var(--royal);margin-right:4px;font-style:italic}
 .bs-in{width:118px;text-align:right;padding:6px 8px;font-weight:700;font-size:.86rem;border-radius:8px;background:var(--surface);border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line))}
 .bs-in::placeholder{color:var(--faint);font-weight:500}
 tr.bs-net th,tr.bs-net td{font-weight:800;font-size:.92rem;background:var(--royal-soft)}
@@ -697,14 +698,14 @@ html:not(.authed) .fab{display:none}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261224k";
+(function(){ const BUILD="20261230a";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261224k"></script>
-<script src="config.js?v=20261224k"></script>
-<script src="connect.js?v=20261224k"></script>
+<script src="supabase.js?v=20261230a"></script>
+<script src="config.js?v=20261230a"></script>
+<script src="connect.js?v=20261230a"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -1295,11 +1296,22 @@ function monthTotals(m){ const b=balMap(m); if(b) return {...totalsFromMap(b),kn
 function nwDefaultMonth(){ return +TODAY.slice(8,10)>=20?THIS_MONTH:shiftMonth(THIS_MONTH,-1); }
 const accountsAt=m=>{ const b=balMap(m); return b?S.accounts.map(a=>({...a,balance:Number(b[a.id])||0})):S.accounts; };
 
-async function saveMonth(m,changes,msg,extra){
+function calcExpr(src){
+  let t=String(src).replace(/[₱,\s]/g,"").replace(/^=/,"").replace(/[x×]/gi,"*").replace(/÷/g,"/");
+  if(!t||!/^[0-9+\-*/().]+$/.test(t)) return NaN; let i=0;
+  const num=()=>{ const m=t.slice(i).match(/^\d*\.?\d+|^\d+\./); if(!m) throw 0; i+=m[0].length; return parseFloat(m[0]); };
+  const fac=()=>{ if(t[i]==="-"){ i++; return -fac(); } if(t[i]==="+"){ i++; return fac(); } if(t[i]==="("){ i++; const v=add(); if(t[i]!==")") throw 0; i++; return v; } return num(); };
+  const mul=()=>{ let v=fac(); while(t[i]==="*"||t[i]==="/"){ const o=t[i++], r=fac(); v=o==="*"?v*r:v/r; } return v; };
+  const add=()=>{ let v=mul(); while(t[i]==="+"||t[i]==="-"){ const o=t[i++], r=mul(); v=o==="+"?v+r:v-r; } return v; };
+  try{ const v=add(); return i===t.length&&isFinite(v)?v:NaN; }catch(e){ return NaN; }
+}
+const isFormula=raw=>/[+*/()×÷]|\d\s*-\s*\d/.test(String(raw).replace(/^=/,""))||/^=/.test(String(raw));
+async function saveMonth(m,changes,msg,extra,fx){
   const Lm=latestMonth(), s=snapOf(m); let base=balMap(m);
   if(!base){ if(s&&!s.balances){ toast("Rebuild this month first, using the button above."); return false; } const p=priorMap(m); base=p?{...p.b}:{}; }
   const b={...base,...changes}; Object.keys(b).forEach(k=>{ if(!Number(b[k])) delete b[k]; });
-  const ok=await write(db=>db.doc("snapshots/"+m).set({month:m,...totalsFromMap(b,extra||[]),balances:b,updatedAt:Date.now()}),msg);
+  const F={...((s&&s.formulas)||{})}; if(fx) for(const [k,v] of Object.entries(fx)){ if(v) F[k]=v; else delete F[k]; } Object.keys(F).forEach(k=>{ if(!(k in b)) delete F[k]; });
+  const ok=await write(db=>db.doc("snapshots/"+m).set({month:m,...totalsFromMap(b,extra||[]),balances:b,...(Object.keys(F).length?{formulas:F}:{}),updatedAt:Date.now()}),msg);
   if(ok&&m>=Lm){ for(const [id,v] of Object.entries(changes)){ if(S.accounts.some(a=>a.id===id)) await write(db=>db.doc("accounts/"+id).update({balance:Number(v)||0,updatedAt:Date.now()})); } }
   return ok; }
 async function moveMonth(from,to){ const b=balMap(from); if(!b) return;
@@ -1405,7 +1417,8 @@ function renderBS(){
               if(!editable) return `<td class="num sel">–</td>`;
               const pk=prevKnown(c), pv=pk?Number(pk[a.id])||0:null, cur=v===null?null:v;
               const d=cur!==null&&pv!==null?cur-pv:0, good=a.kind==="liability"?d<0:d>0;
-              return `<td class="num sel"><input class="bs-in" inputmode="decimal" data-bal="${esc(a.id)}" aria-label="${esc(a.name)} balance, end of ${mLabel(m)}" value="${cur?Math.round(cur).toLocaleString("en-PH"):""}" placeholder="${carry?fmtN(Number(carry[a.id])||0).replace("–","0"):"0"}">${Math.abs(d)>=1?`<small class="${good?"pos":"neg"}">${d>0?"▲":"▼"} ${fmtN(Math.abs(d))}${pv>0?` · ${(Math.abs(d)/pv*100).toFixed(1)}%`:""}</small>`:""}</td>`; }).join("")+`</tr>`;
+              const sf=snapOf(c), hasF=!!(sf&&sf.formulas&&sf.formulas[a.id]);
+              return `<td class="num sel">${hasF?`<span class="bs-fx" title="=${esc(sf.formulas[a.id])}">ƒ</span>`:""}<input class="bs-in" inputmode="text" data-bal="${esc(a.id)}" aria-label="${esc(a.name)} balance, end of ${mLabel(m)}" value="${cur?Math.round(cur).toLocaleString("en-PH"):""}" placeholder="${carry?fmtN(Number(carry[a.id])||0).replace("–","0"):"0"}">${Math.abs(d)>=1?`<small class="${good?"pos":"neg"}">${d>0?"▲":"▼"} ${fmtN(Math.abs(d))}${pv>0?` · ${(Math.abs(d)/pv*100).toFixed(1)}%`:""}</small>`:""}</td>`; }).join("")+`</tr>`;
         });
       });
       if(hid.length&&cols.some(c=>secSum(sec,c,hid))) h+=`<tr class="bs-acc closed"><th scope="row" class="acc"><button type="button" class="bs-name" data-nwact="closed"><span>Closed accounts (${hid.length})</span><span class="note">show</span></button></th>${rowVals(c=>{ const v=secSum(sec,c,hid); return v===null?"–":fmtN(v); })}</tr>`;
@@ -1424,10 +1437,12 @@ function renderBS(){
 }
 
 /* editing */
-document.addEventListener("focusin",e=>{ const t=e.target.closest("[data-bal]"); if(t) setTimeout(()=>{ try{ t.select(); }catch(x){} },0); });
+document.addEventListener("focusin",e=>{ const t=e.target.closest("[data-bal]"); if(!t) return; const sn=snapOf(S.nwMonth), f=sn&&sn.formulas&&sn.formulas[t.dataset.bal]; if(f&&!t.dataset.fx){ t.dataset.fx="1"; t.value="="+f; } setTimeout(()=>{ try{ t.select(); }catch(x){} },0); });
 document.addEventListener("change",async e=>{ const t=e.target.closest("[data-bal]"); if(!t) return; const raw=t.value.trim(); const started=!!snapOf(S.nwMonth);
-  if(raw===""&&!started) return; const v=raw===""?0:parseFloat(raw.replace(/[^0-9.\-]/g,"")); if(!isFinite(v)){ toast("Type a number, like 125,000."); return; }
-  await saveMonth(S.nwMonth,{[t.dataset.bal]:Math.max(0,Math.round(v*100)/100)},"Saved"); });
+  if(raw===""&&!started) return; const fm=raw!==""&&isFormula(raw); const v=raw===""?0:fm?calcExpr(raw):parseFloat(raw.replace(/[^0-9.\-]/g,""));
+  if(!isFinite(v)){ toast(fm?"That formula doesn't add up. Use numbers with + − × ÷ and brackets, like 10000+5,500.":"Type a number, like 125,000."); return; }
+  const id=t.dataset.bal, f=fm?raw.replace(/^=/,"").replace(/\s+/g,""):null;
+  await saveMonth(S.nwMonth,{[id]:Math.max(0,Math.round(v*100)/100)},fm?`Saved ${fmtN(Math.round(v))}`:"Saved",null,{[id]:f}); });
 document.addEventListener("keydown",e=>{ const t=e.target.closest("[data-bal]"); if(!t||e.key!=="Enter") return; e.preventDefault(); const ins=[...document.querySelectorAll("#bsTable [data-bal]")]; const nx=ins[ins.indexOf(t)+(e.shiftKey?-1:1)];
   S.nwNextFocus=nx?nx.dataset.bal:null; t.blur(); const go=()=>{ if(!S.nwNextFocus) return; const el=document.querySelector(`#bsTable [data-bal="${CSS.escape(S.nwNextFocus)}"]`); if(el&&document.activeElement!==el) el.focus({preventScroll:false}); };
   setTimeout(go,30); setTimeout(go,250); setTimeout(()=>{ go(); S.nwNextFocus=null; },700); });
