@@ -569,6 +569,39 @@ html[data-look="b"] .kpi{border-top:3px solid #2B45B5}
 html[data-look="b"] .yp-hero{background:#2B45B5;border:0;color:#fff}
 html[data-look="b"] .yp-hero h2{color:#fff}html[data-look="b"] .yp-hero p{color:rgba(255,255,255,.8)}html[data-look="b"] .yp-eyebrow{color:rgba(255,255,255,.75)}
 @media (prefers-color-scheme: dark){html[data-look="b"] .hero,html[data-look="b"] .yp-hero{background:#2A3F9E}}
+.yp-tabs{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px;position:sticky;top:8px;z-index:20}
+.yp-tabs button{flex:1 0 auto;border:0;background:transparent;padding:10px 14px;border-radius:10px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+.yp-tabs button[aria-selected="true"]{background:var(--royal);color:#fff}
+.yp-hero-stats{display:flex;gap:18px}.yp-hero-stats div{text-align:center}.yp-hero-stats b{display:block;font-size:1.6rem;font-family:var(--display)}.yp-hero-stats span{font-size:.78rem;opacity:.8;font-weight:600}
+.yp-hero{margin-bottom:14px}
+.yp-calwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px}@media (max-width:900px){.yp-calwrap{grid-template-columns:1fr}}
+.yp-calbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}.yp-calbar h2{margin:0 auto 0 4px;font-family:var(--display);font-size:1.35rem;order:-1}
+.yp-grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.yp-dow div{font-size:.76rem;font-weight:700;color:var(--muted);text-align:center;padding:4px 0}
+.yp-day{min-height:86px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px;text-align:left;display:flex;flex-direction:column;gap:3px;cursor:pointer;font:inherit;color:var(--ink);overflow:hidden}
+.yp-day.empty{border:0;background:transparent;cursor:default}.yp-day .n{font-size:.8rem;font-weight:700;color:var(--muted)}.yp-day.today .n{background:var(--royal);color:#fff;border-radius:99px;width:22px;height:22px;display:grid;place-items:center}
+.yp-day.sel{border-color:var(--royal);box-shadow:0 0 0 2px var(--royal-soft)}.yp-day:hover{border-color:color-mix(in srgb,var(--royal) 40%,var(--line))}
+.yp-day .ev{font-size:.72rem;font-weight:600;background:var(--royal-soft);color:var(--royal);border-radius:6px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yp-day .more{font-size:.68rem;color:var(--muted)}
+@media (max-width:600px){.yp-day{min-height:54px;padding:4px}.yp-day .ev{font-size:0;padding:0;height:6px;width:6px;border-radius:99px;background:var(--royal)}.yp-day .more{display:none}.yp-grid7{gap:4px}}
+.yp-mini-h{font-size:.85rem;margin:16px 0 8px;color:var(--muted)}
+.yp-up{list-style:none;margin:0;padding:0;display:grid;gap:6px}.yp-up button{display:flex;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;color:var(--ink)}.yp-up b{min-width:52px;color:var(--royal);font-size:.84rem}
+.vb-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}.vb-sep{width:1px;height:24px;background:var(--line);margin:0 4px}.vb-lbl{font-size:.8rem;color:var(--muted);font-weight:600}
+.vb-sw{width:24px;height:24px;border-radius:99px;border:1px solid var(--line);cursor:pointer;padding:0}.vb-sw.on{outline:2px solid var(--royal);outline-offset:2px}
+.vb-file{cursor:pointer}
+.vb-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}.vb-tools b{margin-right:4px}
+.vb-hint{margin:0 0 10px}
+.vb-stage{position:relative;width:100%;border-radius:16px;overflow:hidden;border:1px solid var(--line);touch-action:none}
+.vb-canvas{position:absolute;left:0;top:0;width:1200px;height:900px;transform-origin:0 0}
+.vb-item{position:absolute;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}.vb-item:active{cursor:grabbing}
+.vb-item.image img{width:100%;height:100%;object-fit:cover;border-radius:6px;box-shadow:0 8px 24px rgba(31,36,64,.18);display:block;pointer-events:none}
+.vb-item.image{background:#fff;padding:10px;border-radius:8px;box-shadow:0 10px 30px rgba(31,36,64,.14)}.vb-item.image img{box-shadow:none}
+.vb-note{width:100%;height:100%;padding:18px;box-shadow:0 10px 24px rgba(31,36,64,.14);font-size:22px;font-weight:600;color:#1F2440;line-height:1.35;overflow:hidden;border-radius:4px}
+.vb-head{width:100%;height:100%;font-family:var(--display);font-weight:700;line-height:1.05;letter-spacing:-.02em;overflow:hidden}
+.vb-item [contenteditable=true]{outline:2px dashed var(--royal);cursor:text;user-select:text;-webkit-user-select:text}
+.vb-item.sel{outline:3px solid var(--royal);outline-offset:4px}
+.vb-h{position:absolute;right:-14px;bottom:-14px;width:28px;height:28px;border-radius:99px;background:var(--royal);border:4px solid #fff;cursor:nwse-resize;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.vb-empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-family:var(--display);font-size:54px;font-weight:700;color:rgba(31,36,64,.18)}.vb-empty small{font-family:var(--sans);font-size:22px;font-weight:600}
+.yp-calside .yp-add-cal{display:grid;grid-template-columns:1fr auto;gap:8px}.yp-calside .yp-add-cal input[type=date]{grid-column:1/-1}
+body[data-tab="yearplan"][data-ypv="board"] .fab,body[data-tab="yearplan"][data-ypv="board"] .micfab{display:none}
 </style>
 </head>
 <body>
@@ -701,7 +734,7 @@ html[data-look="b"] .yp-hero h2{color:#fff}html[data-look="b"] .yp-hero p{color:
 
 
     <section data-tab="yearplan"><div id="ypWrap"></div>
-      <h3 class="yp-h" id="savingsGoals">Savings goals</h3>
+      <div id="ypGoals" hidden><h3 class="yp-h" id="savingsGoals">Savings goals</h3>
       <p class="yp-sub">Money we're putting aside for something specific. Each goal shows how much to set aside a month and whether we're on track.</p>
       <div class="kpis" id="gKpis"></div>
       <div class="goals" id="goalList"></div>
@@ -717,7 +750,7 @@ html[data-look="b"] .yp-hero h2{color:#fff}html[data-look="b"] .yp-hero p{color:
           <div class="actions"><button class="btn" type="submit" id="gSave">Create goal</button><button class="btn ghost" type="button" id="gCancel" hidden>Cancel</button></div>
         </form>
       </div>
-    
+    </div>
       <div id="ypSug"></div>
     </section>
 
@@ -838,14 +871,14 @@ html[data-look="b"] .yp-hero h2{color:#fff}html[data-look="b"] .yp-hero p{color:
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261231e";
+(function(){ const BUILD="20261231f";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261231e"></script>
-<script src="config.js?v=20261231e"></script>
-<script src="connect.js?v=20261231e"></script>
+<script src="supabase.js?v=20261231f"></script>
+<script src="config.js?v=20261231f"></script>
+<script src="connect.js?v=20261231f"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -923,7 +956,7 @@ function catSpend(k){ const m={}; monthTx(k).filter(isExp).forEach(t=>{const c=t
 /* ================= tabs ================= */
 const TABS=Object.keys(TITLES);
 function setTab(t){
-  if(t==="goals") t="yearplan"; if(!TABS.includes(t)) t="overview"; S.tab=t;
+  if(t==="goals") t="yearplan"; if(!TABS.includes(t)) t="overview"; S.tab=t; document.body.dataset.tab=t;
   document.querySelectorAll("section[data-tab]").forEach(s=>s.hidden=s.dataset.tab!==t);
   document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.go===t));
   $("pageTitle").textContent=TITLES[t][0]; $("pageSub").textContent=TITLES[t][1];
@@ -2226,47 +2259,159 @@ function ypPart(a,part,label){
     <form class="yp-add" data-yp-add="${part}" data-yp-area="${a.k}"><input placeholder="Add…" aria-label="Add to ${esc(label)}, ${esc(a.n)}"><button class="btn soft" type="submit">Add</button></form>
     ${ideas.length?`<details class="yp-more"><summary>Need ideas?</summary><div class="yp-ideas">${ideas.map(t=>`<button type="button" class="chip" data-yp-idea="${part}" data-yp-area="${a.k}" data-yp-t="${esc(t)}">+ ${esc(t)}</button>`).join("")}</div></details>`:""}</div>`;
 }
+const YP_VIEWS=[["overview","Overview"],["areas","Life areas"],["calendar","Calendar"],["board","Vision board"],["money","Money plan"]];
+S.ypView=(()=>{ try{ return localStorage.getItem("yp-view")||"overview"; }catch(e){ return "overview"; } })();
+S.calMonth=S.calMonth||(THIS_MONTH.slice(0,4)===String(YP_YEAR)?THIS_MONTH:`${YP_YEAR}-01`);
+function ypCalendar(cal){
+  const m=S.calMonth, [y,mo]=m.split("-").map(Number), first=new Date(y,mo-1,1).getDay(), days=daysIn(m), today=new Date().toISOString().slice(0,10);
+  const cells=[]; for(let i=0;i<first;i++) cells.push(""); for(let d=1;d<=days;d++) cells.push(`${m}-${String(d).padStart(2,"0")}`);
+  while(cells.length%7) cells.push("");
+  const sel=S.calSel||"";
+  const upcoming=cal.filter(c=>(c.date||"")>=today).slice(0,8);
+  return `<div class="yp-calwrap"><div class="panel yp-calmain">
+    <div class="yp-calbar"><button type="button" class="icon-btn" data-cal-nav="-1" aria-label="Previous month">‹</button><h2>${mLabel(m)}</h2><button type="button" class="icon-btn" data-cal-nav="1" aria-label="Next month">›</button><button type="button" class="mini" data-cal-nav="0">Today</button></div>
+    <div class="yp-grid7 yp-dow">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div>${d}</div>`).join("")}</div>
+    <div class="yp-grid7">${cells.map(d=>{ if(!d) return `<div class="yp-day empty"></div>`; const ev=cal.filter(c=>c.date===d); return `<button type="button" class="yp-day ${d===today?"today":""} ${d===sel?"sel":""} ${ev.length?"has":""}" data-cal-day="${d}" aria-label="${d}${ev.length?`, ${ev.length} event${ev.length>1?"s":""}`:""}"><span class="n">${Number(d.slice(8))}</span>${ev.slice(0,2).map(e=>`<span class="ev">${esc(e.text)}</span>`).join("")}${ev.length>2?`<span class="more">+${ev.length-2} more</span>`:""}</button>`; }).join("")}</div>
+  </div>
+  <div class="panel yp-calside">
+    <div class="ph"><h2>${sel?`${mLabel(sel.slice(0,7),true)} ${Number(sel.slice(8))}`:"Add an event"}</h2>${sel?`<button type="button" class="mini" data-cal-day="">Clear</button>`:""}</div>
+    ${sel?`<ul class="yp-list">${cal.filter(c=>c.date===sel).map(c=>`<li><input class="yp-text" data-yp-text="${esc(c.id)}" value="${esc(c.text||"")}" aria-label="Event"><button type="button" class="yp-x" data-yp-del="${esc(c.id)}" aria-label="Delete">×</button></li>`).join("")}</ul>`:`<p class="note">Tap a day on the calendar, or pick a date here.</p>`}
+    <form class="yp-add yp-add-cal" data-yp-add="cal"><input type="date" value="${sel}" aria-label="Date" required><input placeholder="What's happening" aria-label="Event"><button class="btn soft" type="submit">Add</button></form>
+    <h3 class="yp-mini-h">Coming up</h3>
+    ${upcoming.length?`<ul class="yp-up">${upcoming.map(c=>`<li><button type="button" data-cal-jump="${c.date}"><b>${mLabel(c.date.slice(0,7),true)} ${Number(c.date.slice(8))}</b><span>${esc(c.text)}</span></button></li>`).join("")}</ul>`:`<p class="note">Nothing yet. Add trips, the wedding, bonuses and review dates.</p>`}
+  </div></div>`;
+}
 function renderYearPlan(){
   const w=$("ypWrap"); if(!w) return;
+  if(S.vbDrag) return;
   const ae=document.activeElement; let keep=null;
   if(ae&&ae.closest&&ae.closest("#ypWrap")&&ae.matches("input")){ const f=ae.closest("form"); keep={sel:ae.dataset.ypText?`[data-yp-text="${ae.dataset.ypText}"]`:ae.dataset.ypId?`[data-yp-id="${ae.dataset.ypId}"][data-yp-field="${ae.dataset.ypField}"]`:ae.dataset.ypPlan?`[data-yp-plan="${ae.dataset.ypPlan}"]`:f?`form[data-yp-add="${f.dataset.ypAdd}"]${f.dataset.ypArea?`[data-yp-area="${f.dataset.ypArea}"]`:""} input${ae.type==="date"?"[type=date]":":not([type=date])"}`:null,v:ae.value}; }
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".vb-item [contenteditable]")) return;
   const openIdeas=new Set([...w.querySelectorAll("details.yp-more[open]")].map(d=>d.querySelector("[data-yp-idea]")?.dataset.ypIdea+"|"+d.querySelector("[data-yp-idea]")?.dataset.ypArea));
   const all=(S.planItems||[]).filter(x=>x.year===YP_YEAR);
-  const buys=all.filter(x=>x.sec==="buy").sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)), buyTot=sum(buys,b=>Number(b.amount)||0), cap=Math.max(0,avgSaving())*12;
-  const cal=all.filter(x=>x.sec==="cal").sort((a,b)=>(a.date||"").localeCompare(b.date||""));
-  const t=S.plan||{}, base=Number(t.nwBase2027)||0, stretch=Number(t.nwStretch2027)||0;
-  const latest=[...S.snaps].sort((a,b)=>a.month.localeCompare(b.month)).at(-1), cur=latest?Number(latest.net)||0:0;
-  w.innerHTML=`
-  <div class="yp-hero"><div><div class="yp-eyebrow">Bryle &amp; Tintin</div><h2>${YP_PREV} recap, ${YP_YEAR} plan</h2><p>Go through each part of life together. For each one: what we achieved, what we learned, our goals, and what we'll apply. Tap a card to open it.</p></div></div>
-  ${ypRecap()}
-  <div class="yp-aspects">${YP_ASPECTS.map(a=>{ const n=k=>all.filter(x=>ypSecOf(x)===k&&ypAreaOf(x)===a.k).length, g=all.filter(x=>x.sec==="goal"&&ypAreaOf(x)===a.k), open=S.ypOpen.has(a.k);
-    return `<section class="yp-asp ${open?"open":""}"><button type="button" class="yp-asp-h" data-yp-toggle="${a.k}" aria-expanded="${open}"><span class="yp-ic">${a.i}</span><b>${a.n}</b><span class="yp-counts">${n("win")} wins · ${n("learn")} learnings · ${g.length} goals${g.length?` (${g.filter(x=>x.status==="done").length} done)`:""}</span><span class="yp-chev">${open?"−":"+"}</span></button>
-      ${open?`<div class="yp-asp-b">${YP_PARTS.map(([p,l])=>ypPart(a,p,l)).join("")}</div>`:""}</section>`; }).join("")}</div>
-
-  <h3 class="yp-h">${YP_YEAR} calendar</h3>
-  <div class="panel">
-    ${cal.length?`<ul class="yp-list">${cal.map(c=>`<li><span class="yp-date">${mLabel(c.date.slice(0,7),true)} ${Number(c.date.slice(8))}</span><input class="yp-text" data-yp-text="${esc(c.id)}" value="${esc(c.text||"")}" aria-label="Event"><button type="button" class="yp-x" data-yp-del="${esc(c.id)}" aria-label="Delete">×</button></li>`).join("")}</ul>`:`<p class="note">Trips, the wedding, bonuses, deadlines, review dates.</p>`}
-    <form class="yp-add yp-add-cal" data-yp-add="cal"><input type="date" min="${YP_YEAR}-01-01" max="${YP_YEAR}-12-31" aria-label="Date" required><input placeholder="What's happening" aria-label="Event"><button class="btn soft" type="submit">Add</button></form>
-  </div>
-
-  <h3 class="yp-h">Big spends in ${YP_YEAR}</h3>
-  <div class="panel">
-    <div class="ph"><h2>${peso(buyTot)} planned</h2><span>${cap?`we save about ${pesoK(cap)} a year at our recent pace`:""}</span></div>
-    ${cap&&buyTot?`<div class="yp-meter"><i style="width:${Math.min(100,buyTot/cap*100).toFixed(1)}%" class="${buyTot>cap?"over":""}"></i></div><p class="note">${buyTot>cap?`Over by ${peso(buyTot-cap)}: move something to ${YP_YEAR+1} or plan to sell investments.`:`${peso(cap-buyTot)} left to invest after these.`}</p>`:""}
-    ${buys.length?`<ul class="yp-list">${buys.map(b=>`<li><input class="yp-text" data-yp-text="${esc(b.id)}" value="${esc(b.text||"")}" aria-label="Item"><input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(b.id)}" value="${esc(b.due||"")}" aria-label="Month"><input class="yp-mini-in num" inputmode="decimal" data-yp-field="amount" data-yp-id="${esc(b.id)}" value="${b.amount?Number(b.amount).toLocaleString("en-PH"):""}" placeholder="₱ amount" aria-label="Amount"><button type="button" class="yp-x" data-yp-del="${esc(b.id)}" aria-label="Delete">×</button></li>`).join("")}</ul>`:""}
-    <form class="yp-add" data-yp-add="buy"><input placeholder="e.g. Wedding, condo down payment, car, trips" aria-label="Add a big spend"><button class="btn soft" type="submit">Add</button></form>
-  </div>
-
-  <h3 class="yp-h">Net worth target, Dec ${YP_YEAR}</h3>
-  <div class="panel">
-    <div class="yp-targets"><label>Base<input class="yp-mini-in num" inputmode="decimal" data-yp-plan="nwBase2027" value="${base?base.toLocaleString("en-PH"):""}" placeholder="₱"></label><label>Stretch<input class="yp-mini-in num" inputmode="decimal" data-yp-plan="nwStretch2027" value="${stretch?stretch.toLocaleString("en-PH"):""}" placeholder="₱"></label></div>
-    ${base&&cur?`<div class="yp-meter"><i style="width:${Math.min(100,cur/base*100).toFixed(1)}%"></i></div><p class="note">Now ${pesoK(cur)}. ${cur>=base?"Base target reached.":`${pesoK(base-cur)} to go.`}</p>`:""}
-  </div>`;
-  try{ renderGoals(); }catch(e){} try{ renderSuggestions(); }catch(e){ console.error(e); }
+  const v=S.ypView;
+  let body="";
+  if(v==="overview"){ const goals=all.filter(x=>x.sec==="goal"), done=goals.filter(x=>x.status==="done").length;
+    body=`<div class="yp-hero"><div><div class="yp-eyebrow">Bryle &amp; Tintin</div><h2>${YP_PREV} recap, ${YP_YEAR} plan</h2><p>Start with Life areas to write your wins, learnings and goals. Put dates on the Calendar, pin your dreams on the Vision board, and size the year in Money plan.</p></div>
+      <div class="yp-hero-stats"><div><b>${goals.length}</b><span>goals</span></div><div><b>${done}</b><span>done</span></div><div><b>${all.filter(x=>x.sec==="cal").length}</b><span>dates</span></div><div><b>${(S.vision||[]).length}</b><span>pins</span></div></div></div>
+      ${ypRecap()}`; }
+  else if(v==="areas"){ body=`<p class="yp-sub">For each part of life: what we achieved, what we learned, our goals and what we'll apply. Tap a card to open it.</p><div class="yp-aspects">${YP_ASPECTS.map(a=>{ const n=k=>all.filter(x=>ypSecOf(x)===k&&ypAreaOf(x)===a.k).length, g=all.filter(x=>x.sec==="goal"&&ypAreaOf(x)===a.k), open=S.ypOpen.has(a.k);
+    return `<section class="yp-asp ${open?"open":""}"><button type="button" class="yp-asp-h" data-yp-toggle="${a.k}" aria-expanded="${open}"><span class="yp-ic">${a.i}</span><b>${a.n}</b><span class="yp-counts">${n("win")+n("learn")+g.length?`${n("win")} wins · ${n("learn")} learnings · ${g.length} goals`:"Not started"}</span><span class="yp-chev">${open?"−":"+"}</span></button>${open?`<div class="yp-asp-b">${YP_PARTS.map(([p,l])=>ypPart(a,p,l)).join("")}</div>`:""}</section>`; }).join("")}</div>`; }
+  else if(v==="calendar"){ body=ypCalendar(all.filter(x=>x.sec==="cal").sort((a,b)=>(a.date||"").localeCompare(b.date||""))); }
+  else if(v==="board"){ body=vbRender(); }
+  else if(v==="money"){ const buys=all.filter(x=>x.sec==="buy").sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)), buyTot=sum(buys,b=>Number(b.amount)||0), cap=Math.max(0,avgSaving())*12;
+    const t=S.plan||{}, base=Number(t.nwBase2027)||0, stretch=Number(t.nwStretch2027)||0, latest=[...S.snaps].sort((a,b)=>a.month.localeCompare(b.month)).at(-1), cur=latest?Number(latest.net)||0:0;
+    body=`<div class="yp-two">
+      <div class="panel"><div class="ph"><h2>Net worth target, Dec ${YP_YEAR}</h2></div>
+        <div class="yp-targets"><label>Base<input class="yp-mini-in num" inputmode="decimal" data-yp-plan="nwBase2027" value="${base?base.toLocaleString("en-PH"):""}" placeholder="₱"></label><label>Stretch<input class="yp-mini-in num" inputmode="decimal" data-yp-plan="nwStretch2027" value="${stretch?stretch.toLocaleString("en-PH"):""}" placeholder="₱"></label></div>
+        ${base&&cur?`<div class="yp-meter"><i style="width:${Math.min(100,cur/base*100).toFixed(1)}%"></i></div><p class="note">Now ${pesoK(cur)}. ${cur>=base?"Base target reached.":`${pesoK(base-cur)} to go, about ${pesoK((base-cur)/Math.max(1,monthsBetween(latest.month,YP_YEAR+"-12")))} a month.`}${stretch&&cur<stretch?` Stretch: ${pesoK(stretch-cur)} to go.`:""}</p>`:`<p class="note">Set a base you're confident in and a stretch you'd celebrate.</p>`}</div>
+      <div class="panel"><div class="ph"><h2>Big spends: ${pesoK(buyTot)}</h2><span>${cap?`we save about ${pesoK(cap)} a year`:""}</span></div>
+        ${cap&&buyTot?`<div class="yp-meter"><i style="width:${Math.min(100,buyTot/cap*100).toFixed(1)}%" class="${buyTot>cap?"over":""}"></i></div><p class="note">${buyTot>cap?`Over by ${peso(buyTot-cap)}: move something to ${YP_YEAR+1} or plan to sell investments.`:`${peso(cap-buyTot)} left to invest after these.`}</p>`:""}
+        ${buys.length?`<ul class="yp-list">${buys.map(b=>`<li><input class="yp-text" data-yp-text="${esc(b.id)}" value="${esc(b.text||"")}" aria-label="Item"><input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(b.id)}" value="${esc(b.due||"")}" aria-label="Month"><input class="yp-mini-in num" inputmode="decimal" data-yp-field="amount" data-yp-id="${esc(b.id)}" value="${b.amount?Number(b.amount).toLocaleString("en-PH"):""}" placeholder="₱" aria-label="Amount"><button type="button" class="yp-x" data-yp-del="${esc(b.id)}" aria-label="Delete">×</button></li>`).join("")}</ul>`:""}
+        <form class="yp-add" data-yp-add="buy"><input placeholder="Wedding, condo down payment, car, trips…" aria-label="Add a big spend"><button class="btn soft" type="submit">Add</button></form></div>
+    </div>`; }
+  w.innerHTML=`<nav class="yp-tabs" role="tablist" aria-label="2027 Plan sections">${YP_VIEWS.map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===v}" data-yp-view="${k}">${l}</button>`).join("")}</nav>${body}`;
+  document.body.dataset.ypv=v; const gw=$("ypGoals"); if(gw) gw.hidden=v!=="money"; const sg=$("ypSug"); if(sg) sg.hidden=v!=="overview";
+  if(v==="money") try{ renderGoals(); }catch(e){}
+  if(v==="overview") try{ renderSuggestions(); }catch(e){ console.error(e); }
+  if(v==="board") vbAfter();
   w.querySelectorAll("details.yp-more").forEach(d=>{ const b=d.querySelector("[data-yp-idea]"); if(b&&openIdeas.has(b.dataset.ypIdea+"|"+b.dataset.ypArea)) d.open=true; });
   if(keep&&keep.sel){ const el=w.querySelector(keep.sel); if(el){ el.focus({preventScroll:true}); if(el.value!==keep.v&&!/month|date/.test(el.type)) el.value=keep.v; } }
 }
-document.addEventListener("click",e=>{ const tg=e.target.closest("[data-yp-toggle]"); if(!tg) return; const k=tg.dataset.ypToggle; if(S.ypOpen.has(k)) S.ypOpen.delete(k); else S.ypOpen.add(k); renderYearPlan(); });
+document.addEventListener("click",e=>{
+  const tg=e.target.closest("[data-yp-toggle]"); if(tg){ const k=tg.dataset.ypToggle; if(S.ypOpen.has(k)) S.ypOpen.delete(k); else S.ypOpen.add(k); renderYearPlan(); return; }
+  const vw=e.target.closest("[data-yp-view]"); if(vw){ S.ypView=vw.dataset.ypView; try{ localStorage.setItem("yp-view",S.ypView); }catch(x){} renderYearPlan(); return; }
+  const cn=e.target.closest("[data-cal-nav]"); if(cn){ const d=Number(cn.dataset.calNav); S.calMonth=d?shiftMonth(S.calMonth,d):THIS_MONTH; renderYearPlan(); return; }
+  const cd=e.target.closest("[data-cal-day]"); if(cd){ S.calSel=cd.dataset.calDay; renderYearPlan(); const i=document.querySelector('form[data-yp-add="cal"] input:not([type=date])'); if(i&&S.calSel) i.focus(); return; }
+  const cj=e.target.closest("[data-cal-jump]"); if(cj){ S.calSel=cj.dataset.calJump; S.calMonth=S.calSel.slice(0,7); renderYearPlan(); return; }
+});
+
+/* ===== vision board: a shared canvas, saved live ===== */
+const VB_W=1200, VB_H=900;
+const VB_BG={white:"#FFFFFF",sky:"#E9EEFB",blush:"#F8E9EE",sage:"#E7F1EA",sand:"#F3ECE0",night:"#1E2340"};
+const VB_NOTE=["#FFF4C2","#FCE1E4","#DDF0E3","#DCE6FB","#EADCF6","#FFFFFF"];
+S.vbSel=null;
+const vbItems=()=>(S.vision||[]).filter(x=>(x.board||"2027")==="2027").sort((a,b)=>(a.z||0)-(b.z||0));
+function vbRender(){
+  const bg=(S.plan&&S.plan.vbBg)||"white", items=vbItems(), sel=items.find(x=>x.id===S.vbSel);
+  return `<div class="vb-bar">
+      <label class="btn soft vb-file">+ Photo<input type="file" accept="image/*" multiple id="vbFile" hidden></label>
+      <button type="button" class="btn soft" data-vb-add="note">+ Note</button>
+      <button type="button" class="btn soft" data-vb-add="text">+ Heading</button>
+      <span class="vb-sep"></span>
+      <span class="vb-lbl">Background</span>${Object.entries(VB_BG).map(([k,c])=>`<button type="button" class="vb-sw ${k===bg?"on":""}" style="background:${c}" data-vb-bg="${k}" aria-label="${k} background"></button>`).join("")}
+      <span class="vb-sep"></span>
+      <button type="button" class="mini" data-vb-tidy>Tidy up</button>
+      <button type="button" class="mini" data-vb-save>Download image</button>
+    </div>
+    ${sel?`<div class="vb-tools"><b>${sel.type==="image"?"Photo":sel.type==="note"?"Note":"Heading"}</b>
+      ${sel.type!=="image"?VB_NOTE.map(c=>`<button type="button" class="vb-sw" style="background:${c}" data-vb-color="${c}" aria-label="Colour"></button>`).join("")+(sel.type==="text"?`<button type="button" class="vb-sw" style="background:#1F2440" data-vb-color="#1F2440" aria-label="Dark"></button><button type="button" class="mini" data-vb-size="-1">A−</button><button type="button" class="mini" data-vb-size="1">A+</button>`:""):""}
+      <button type="button" class="mini" data-vb-rot="-4">↺</button><button type="button" class="mini" data-vb-rot="4">↻</button>
+      <button type="button" class="mini" data-vb-front>To front</button><button type="button" class="mini danger" data-vb-del>Delete</button>
+      ${sel.type!=="image"?`<span class="note">Double-tap the text to edit.</span>`:""}</div>`:`<p class="yp-sub vb-hint">Add photos of places, the wedding, the home and car you want, plus notes and headings. Drag to move, pull the corner to resize, tap to style.</p>`}
+    <div class="vb-stage" id="vbStage" style="background:${VB_BG[bg]||"#fff"}"><div class="vb-canvas" id="vbCanvas">
+      ${items.map(it=>{ const st=`left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px;transform:rotate(${it.rot||0}deg);z-index:${(it.z||0)+1}`;
+        const inner=it.type==="image"?`<img src="${esc(it.src||"")}" alt="" draggable="false">`:it.type==="note"?`<div class="vb-note" style="background:${esc(it.color||"#FFF4C2")}"><div contenteditable="false" data-vb-text="${esc(it.id)}">${esc(it.text||"")}</div></div>`:`<div class="vb-head" style="color:${esc(it.color||"#1F2440")};font-size:${it.fs||64}px" contenteditable="false" data-vb-text="${esc(it.id)}">${esc(it.text||"")}</div>`;
+        return `<div class="vb-item ${it.type} ${it.id===S.vbSel?"sel":""}" data-vb-id="${esc(it.id)}" style="${st}">${inner}${it.id===S.vbSel?`<span class="vb-h" data-vb-resize></span>`:""}</div>`; }).join("")}
+      ${items.length?"":`<div class="vb-empty">Your 2027 vision board<br><small>Add a photo, note or heading to begin</small></div>`}
+    </div></div>`;
+}
+function vbScale(){ const st=$("vbStage"), cv=$("vbCanvas"); if(!st||!cv) return 1; const s=st.clientWidth/VB_W; cv.style.transform=`scale(${s})`; st.style.height=(VB_H*s)+"px"; return s; }
+function vbAfter(){ vbScale(); const f=$("vbFile"); if(f) f.onchange=async()=>{ for(const file of [...f.files].slice(0,12)) await vbAddPhoto(file); f.value=""; }; }
+window.addEventListener("resize",()=>{ if(S.tab==="yearplan"&&S.ypView==="board") vbScale(); });
+const vbNextZ=()=>Math.max(0,...vbItems().map(x=>x.z||0))+1;
+async function vbSave(id,patch){ return write(db=>db.doc("vision/"+id).update({...patch,updatedAt:Date.now()})); }
+async function vbCreate(body){ const id="v"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); const ok=await write(db=>db.doc("vision/"+id).set({board:"2027",rot:0,z:vbNextZ(),createdAt:Date.now(),by:ypMe(),...body})); if(ok){ S.vbSel=id; } return ok; }
+async function vbAddPhoto(file){
+  try{ const bmp=await createImageBitmap(file); const max=900, k=Math.min(1,max/Math.max(bmp.width,bmp.height)); const c=document.createElement("canvas"); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k); c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    let q=.82, src=c.toDataURL("image/jpeg",q); while(src.length>380000&&q>.4){ q-=.12; src=c.toDataURL("image/jpeg",q); }
+    const w=Math.min(420,c.width), h=Math.round(w*c.height/c.width), n=vbItems().length;
+    await vbCreate({type:"image",src,x:40+(n*37)%(VB_W-w-80),y:40+(n*53)%(VB_H-h-80),w,h,rot:[-3,2,-1,3,0][n%5]});
+  }catch(e){ toast("Couldn't add that photo. Try a JPG or PNG."); }
+}
+document.addEventListener("click",async e=>{
+  if(S.tab!=="yearplan"||S.ypView!=="board") return;
+  const add=e.target.closest("[data-vb-add]"); if(add){ const n=vbItems().length; if(add.dataset.vbAdd==="note") await vbCreate({type:"note",text:"Our dream…",color:VB_NOTE[n%5],x:80+(n*41)%700,y:80+(n*47)%500,w:260,h:200,rot:[-2,2,-1,1][n%4]}); else await vbCreate({type:"text",text:"2027",color:"#1F2440",fs:72,x:60,y:40+(n*30)%600,w:520,h:110}); return; }
+  const bg=e.target.closest("[data-vb-bg]"); if(bg){ write(db=>db.doc("settings/plan").set({...(S.plan||{}),vbBg:bg.dataset.vbBg,updatedAt:Date.now()})); return; }
+  const it=vbItems().find(x=>x.id===S.vbSel);
+  if(it){ const c=e.target.closest("[data-vb-color]"); if(c){ vbSave(it.id,{color:c.dataset.vbColor}); return; }
+    const sz=e.target.closest("[data-vb-size]"); if(sz){ const fs=Math.max(24,Math.min(160,(it.fs||64)+Number(sz.dataset.vbSize)*12)); vbSave(it.id,{fs,h:Math.round(fs*1.5)}); return; }
+    const r=e.target.closest("[data-vb-rot]"); if(r){ vbSave(it.id,{rot:((it.rot||0)+Number(r.dataset.vbRot))%360}); return; }
+    if(e.target.closest("[data-vb-front]")){ vbSave(it.id,{z:vbNextZ()}); return; }
+    if(e.target.closest("[data-vb-del]")){ S.vbSel=null; write(db=>db.doc("vision/"+it.id).delete(),"Removed from the board"); return; } }
+  if(e.target.closest("[data-vb-tidy]")){ const items=vbItems(); const cols=4, cw=VB_W/cols; let colH=[20,20,20,20]; for(const x of items){ const ci=colH.indexOf(Math.min(...colH)); const w=cw-30, h=Math.round(x.h*w/x.w); await vbSave(x.id,{x:Math.round(ci*cw+15),y:Math.round(colH[ci]),w:Math.round(w),h:Math.min(h,VB_H-40),rot:0}); colH[ci]+=h+20; } return; }
+  if(e.target.closest("[data-vb-save]")){ vbDownload(); return; }
+  if(e.target.closest(".vb-stage")&&!e.target.closest(".vb-item")&&S.vbSel){ S.vbSel=null; renderYearPlan(); }
+});
+document.addEventListener("dblclick",e=>{ const t=e.target.closest("[data-vb-text]"); if(!t) return; t.contentEditable="true"; t.focus(); const r=document.createRange(); r.selectNodeContents(t); const s=getSelection(); s.removeAllRanges(); s.addRange(r); });
+document.addEventListener("focusout",e=>{ const t=e.target.closest&&e.target.closest("[data-vb-text]"); if(!t||t.contentEditable!=="true") return; t.contentEditable="false"; vbSave(t.dataset.vbText,{text:t.innerText.trim().slice(0,300)}); });
+let vbTap=0;
+document.addEventListener("pointerdown",e=>{
+  const el=e.target.closest(".vb-item"); if(!el||S.ypView!=="board") return; if(e.target.closest("[contenteditable=true]")) return;
+  const id=el.dataset.vbId, it=vbItems().find(x=>x.id===id); if(!it) return;
+  const now=Date.now(); if(now-vbTap<320&&S.vbSel===id&&it.type!=="image"){ const t=el.querySelector("[data-vb-text]"); if(t){ t.contentEditable="true"; t.focus(); } vbTap=0; return; } vbTap=now;
+  e.preventDefault(); const s=vbScale(), resize=!!e.target.closest("[data-vb-resize]"), sx=e.clientX, sy=e.clientY, o={x:it.x,y:it.y,w:it.w,h:it.h}; let moved=false;
+  if(S.vbSel!==id){ S.vbSel=id; renderYearPlan(); }
+  const live=()=>document.querySelector(`.vb-item[data-vb-id="${id}"]`);
+  S.vbDrag=true;
+  const mv=ev=>{ const dx=(ev.clientX-sx)/s, dy=(ev.clientY-sy)/s; if(Math.abs(dx)+Math.abs(dy)>2) moved=true; const n=live(); if(!n) return;
+    if(resize){ const ratio=o.h/o.w, w=Math.max(60,o.w+dx), h=it.type==="image"?w*ratio:Math.max(40,o.h+dy); n.style.width=w+"px"; n.style.height=h+"px"; it._w=w; it._h=h; }
+    else { const x=Math.max(-o.w/2,Math.min(VB_W-o.w/2,o.x+dx)), y=Math.max(-o.h/2,Math.min(VB_H-o.h/2,o.y+dy)); n.style.left=x+"px"; n.style.top=y+"px"; it._x=x; it._y=y; } };
+  const up=()=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up); S.vbDrag=false;
+    if(moved){ const p=resize?{w:Math.round(it._w),h:Math.round(it._h)}:{x:Math.round(it._x),y:Math.round(it._y)}; Object.assign(it,p); vbSave(id,p); } else renderYearPlan(); };
+  document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up);
+});
+async function vbDownload(){
+  const c=document.createElement("canvas"); c.width=VB_W*2; c.height=VB_H*2; const g=c.getContext("2d"); g.scale(2,2);
+  g.fillStyle=VB_BG[(S.plan&&S.plan.vbBg)||"white"]; g.fillRect(0,0,VB_W,VB_H);
+  const wrap=(t,x,y,mw,lh)=>{ const words=String(t).split(/\s+/); let line="",yy=y; for(const w of words){ const tt=line?line+" "+w:w; if(g.measureText(tt).width>mw&&line){ g.fillText(line,x,yy); line=w; yy+=lh; } else line=tt; } if(line) g.fillText(line,x,yy); };
+  for(const it of vbItems()){ g.save(); g.translate(it.x+it.w/2,it.y+it.h/2); g.rotate((it.rot||0)*Math.PI/180); g.translate(-it.w/2,-it.h/2);
+    if(it.type==="image"){ await new Promise(r=>{ const im=new Image(); im.onload=()=>{ g.drawImage(im,0,0,it.w,it.h); r(); }; im.onerror=r; im.src=it.src; }); }
+    else if(it.type==="note"){ g.fillStyle=it.color||"#FFF4C2"; g.fillRect(0,0,it.w,it.h); g.fillStyle="#1F2440"; g.font="600 22px Figtree, sans-serif"; g.textBaseline="top"; wrap(it.text||"",18,18,it.w-36,30); }
+    else { g.fillStyle=it.color||"#1F2440"; g.font=`700 ${it.fs||64}px Bricolage, Figtree, sans-serif`; g.textBaseline="top"; wrap(it.text||"",0,0,it.w,(it.fs||64)*1.1); }
+    g.restore(); }
+  const a=document.createElement("a"); a.download=`vision-board-${YP_YEAR}.png`; a.href=c.toDataURL("image/png"); a.click();
+}
 
 function ypLi(it){ return `<li class="${it.status==="done"?"done":""}"><input type="checkbox" class="yp-chk" data-yp-done="${esc(it.id)}" ${it.status==="done"?"checked":""} aria-label="Done"><input class="yp-text" data-yp-text="${esc(it.id)}" value="${esc(it.text||"")}" aria-label="Edit goal"><input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(it.id)}" value="${esc(it.due||"")}" aria-label="By when"><button type="button" class="yp-owner ${esc(it.owner||"Both")}" data-yp-owner="${esc(it.id)}" title="Tap to change who owns this">${esc(it.owner||"Both")}</button><button type="button" class="yp-x" data-yp-del="${esc(it.id)}" aria-label="Delete">×</button></li>`; }
 document.addEventListener("submit",async e=>{ const f=e.target.closest("[data-yp-add]"); if(!f) return; e.preventDefault(); const sec=f.dataset.ypAdd, ins=f.querySelectorAll("input");
@@ -2357,6 +2502,7 @@ status("Loading your ledger…");
   sub("history","histDocs");
   sub("loans","loans");
   sub("planItems","planItems");
+  sub("vision","vision");
   sub("budgets","budgets");
   sub("accounts","accounts",a=>({...a,owner:NICK(a.owner),group:normGroup(a),balance:Number(a.balance)||0}));
   sub("snapshots","snaps");
