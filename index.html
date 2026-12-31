@@ -424,6 +424,15 @@ img{max-width:100%}
 html:not(.authed) .micfab{display:none}
 section[data-tab="yearplan"],#ypWrap,#ypWrap>*,.yp-grid2>*,.yp-grid3>*,.yp-two>*{min-width:0}
 .yp-add-cal{flex-wrap:wrap}.yp-add-cal input[type=date]{flex:1 1 140px}
+.yp-aspects{display:grid;gap:10px;margin-top:16px}.yp-asp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}.yp-asp.open{border-color:color-mix(in srgb,var(--royal) 45%,var(--line))}
+.yp-asp-h{display:flex;align-items:center;gap:10px;width:100%;padding:16px 18px;border:0;background:transparent;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}.yp-asp-h b{font-size:1.02rem}.yp-asp-h .yp-ic{font-size:1.2rem;width:28px;text-align:center}
+.yp-counts{margin-left:auto;font-size:.76rem;color:var(--muted);font-weight:600;text-align:right}.yp-chev{font-size:1.3rem;color:var(--royal);font-weight:700;width:20px;text-align:center}
+.yp-asp-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 22px;padding:4px 18px 18px;border-top:1px solid var(--line)}
+.yp-part h4{margin:14px 0 6px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--royal);font-weight:800}
+.yp-dot{width:6px;height:6px;border-radius:99px;background:var(--royal);flex:none;margin:0 4px}
+.yp-more summary{cursor:pointer;font-size:.78rem;font-weight:700;color:var(--muted);margin-top:6px;list-style:none}.yp-more summary::-webkit-details-marker{display:none}.yp-more summary::before{content:"💡 "}
+.yp-date{flex:none;min-width:58px;font-size:.8rem;font-weight:800;color:var(--royal)}
+@media (max-width:700px){.yp-counts{display:none}.yp-chev{margin-left:auto}}
 .yp-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,#1A2B8F,#2F55E4);color:#fff;border-radius:var(--r);padding:24px 24px 22px;margin-bottom:8px;box-shadow:var(--shadow)}
 .yp-hero h2{font-family:var(--serif,inherit);font-size:clamp(1.5rem,4.5vw,2.1rem);margin:2px 0 6px;color:#fff}.yp-hero p{margin:0;max-width:540px;opacity:.88;font-size:.92rem}
 .yp-eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
@@ -727,14 +736,14 @@ html:not(.authed) .fab{display:none}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261231a";
+(function(){ const BUILD="20261231b";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261231a"></script>
-<script src="config.js?v=20261231a"></script>
-<script src="connect.js?v=20261231a"></script>
+<script src="supabase.js?v=20261231b"></script>
+<script src="config.js?v=20261231b"></script>
+<script src="connect.js?v=20261231b"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -2023,7 +2032,7 @@ const stripTx=t=>{ const o={...t}; delete o.id; delete o._hist; return o; };
 /* ================= YEAR PLAN (2026 recap + 2027 plan, written together) ================= */
 const YP_YEAR=2027, YP_PREV=2026;
 const YP_AREAS=[
-  {k:"money",n:"Money",i:"₱",ideas:["Grow net worth (without the business) by a set amount","Build a cash buffer of 6 months' spending","Cap any single risky investment at 5%","Invest bonuses on payday","Keep credit cards paid in full every month"]},
+  {k:"money",n:"Finances",i:"₱",ideas:["Grow net worth (without the business) by a set amount","Build a cash buffer of 6 months' spending","Cap any single risky investment at 5%","Invest bonuses on payday","Keep credit cards paid in full every month"]},
   {k:"wedding",n:"Wedding",i:"💍",ideas:["Set the total wedding budget","Book the remaining suppliers","Fund the wedding monthly, no forced selling","Final payments done a month early"]},
   {k:"home",n:"Home",i:"🏠",ideas:["Shortlist 3 homes","Decide on a home by a set month","Save the down payment and closing costs","Get bank loan pre-approval first"]},
   {k:"car",n:"Car",i:"🚗",ideas:["Choose our next car","Sell the current car at a good price","Set a monthly car cost cap"]},
@@ -2031,7 +2040,7 @@ const YP_AREAS=[
   {k:"career",n:"Career",i:"💼",ideas:["Hit this year's work targets","Plan the next career move","Learn a new skill for work"]},
   {k:"business",n:"Business",i:"🍵",ideas:["Track sales and profit monthly","Value the business from actual results","Launch a new product line"]},
   {k:"health",n:"Health",i:"💪",ideas:["Annual check-up for both of us","Exercise together 3 times a week","A sport we play every week"]},
-  {k:"us",n:"Us & family",i:"❤️",ideas:["Monthly money date together","Weekly date night","Regular time with both families"]},
+  {k:"us",n:"Us & family",i:"🤍",ideas:["Monthly money date together","Weekly date night","Regular time with both families"]},
   {k:"growth",n:"Personal growth",i:"📚",ideas:["Read 12 books","Learn a new skill each","Take a course or certification"]},
   {k:"giving",n:"Giving",i:"🎁",ideas:["Set a yearly giving budget","Support our families"]}
 ];
@@ -2090,65 +2099,79 @@ function ypList(sec,opts={}){
     <form class="yp-add" data-yp-add="${sec}"${opts.area?` data-yp-area="${opts.area}"`:""}><input placeholder="${esc(opts.ph||"Add your own…")}" aria-label="Add to ${esc(opts.label||sec)}"><button class="btn soft" type="submit">Add</button></form>
     ${(opts.ideas||[]).filter(t=>!items.some(i=>(i.text||"").toLowerCase()===t.toLowerCase())).length?`<div class="yp-ideas"><span>Ideas:</span>${opts.ideas.filter(t=>!items.some(i=>(i.text||"").toLowerCase()===t.toLowerCase())).map(t=>`<button type="button" class="chip" data-yp-idea="${sec}" data-yp-t="${esc(t)}">+ ${esc(t)}</button>`).join("")}</div>`:""}`;
 }
+const YP_ASPECTS=[
+  {k:"money",n:"Finances",i:"₱",win:["Net worth milestone reached","Paid off debt","Investments grew"],learn:["An investment that went wrong","Spending that crept up","Money tied up with other people"],goal:["Net worth target for the year","Build a 6-month cash buffer","Invest bonuses on payday"],apply:["Cap any single investment","Agree together before lending money","Check spending twice a month"]},
+  {k:"business",n:"Business",i:"🍵",win:["Revenue or profit milestone","New product or channel launched","Big event or collab"],learn:["What sold best and why","What cost more than expected","Where we lost time"],goal:["Sales target for the year","Launch a new product line","Track profit monthly"],apply:["Value the business from actual results","Review the numbers every month"]},
+  {k:"career",n:"Career",i:"💼",win:["New role or promotion","Target hit","New certification"],learn:["What drained us at work","What we're best at"],goal:["Hit this year's targets","Plan the next career move","Learn a new skill for work"],apply:["Protect time for deep work","Ask for feedback each quarter"]},
+  {k:"us",n:"Relationship",i:"🤍",win:["Big milestone together","Best moments as a couple"],learn:["What brought us closer","Where we clashed and why"],goal:["Weekly date night","Monthly money date","A new tradition together"],apply:["Decide big money moves together","Make time without phones"]},
+  {k:"wedding",n:"Wedding",i:"💍",win:["Date set","Suppliers booked"],learn:["What took longer than expected"],goal:["Set the total budget","Book the remaining suppliers","Final payments done a month early"],apply:["Fund it monthly, no forced selling"]},
+  {k:"home",n:"Home",i:"🏠",win:["Moved in or found our place"],learn:["What we'd want in our own home"],goal:["Shortlist 3 homes","Decide on a home by a set month","Save the down payment and closing costs"],apply:["Get loan pre-approval before choosing"]},
+  {k:"family",n:"Family & friends",i:"👨‍👩‍👧",win:["Time well spent with family","Friendships we grew"],learn:["Who we want to see more"],goal:["Regular time with both families","A trip with family"],apply:["Put family dates on the calendar early"]},
+  {k:"travel",n:"Travel",i:"✈️",win:["Trips we took","Best trip of the year"],learn:["What made trips worth it","Where we overspent"],goal:["Big trip within budget","Honeymoon","A family trip"],apply:["Set a budget per trip before booking","One big trip over many small ones"]},
+  {k:"health",n:"Health & fitness",i:"💪",win:["Fitness milestone","A healthy habit that stuck"],learn:["What got in the way"],goal:["Annual check-up for both","Exercise together 3 times a week","A sport we play weekly"],apply:["Schedule workouts like meetings"]},
+  {k:"growth",n:"Personal growth",i:"📚",win:["Books read","Skill learned"],learn:["What we kept putting off"],goal:["Read 12 books","Learn a new skill each","Take a course"],apply:["Less scrolling, more reading"]},
+  {k:"faith",n:"Faith & giving",i:"🙏",win:["Ways we gave back"],learn:["What mattered most"],goal:["Set a yearly giving budget","Volunteer together"],apply:["Give first, then save, then spend"]},
+  {k:"fun",n:"Fun & hobbies",i:"🎉",win:["New hobby","Best experiences"],learn:["What actually made us happy"],goal:["A new hobby together","One new experience each month"],apply:["Spend on experiences over things"]}
+];
+const YP_PARTS=[["win",`What we achieved in ${YP_PREV}`],["learn",`What we learned in ${YP_PREV}`],["goal",`${YP_YEAR} goals`],["apply",`What we'll apply in ${YP_YEAR}`]];
+const ypSecOf=x=>({worked:"learn",didnt:"learn",change:"apply",check:"apply"})[x.sec]||x.sec;
+const ypAreaOf=x=>x.area||(x.sec==="goal"?"money":"money");
+S.ypOpen=S.ypOpen||new Set();
+function ypPart(a,part,label){
+  const its=(S.planItems||[]).filter(x=>x.year===YP_YEAR&&ypSecOf(x)===part&&ypAreaOf(x)===a.k).sort((p,q)=>(p.createdAt||0)-(q.createdAt||0));
+  const goal=part==="goal", ideas=(a[part]||[]).filter(t=>!its.some(i=>(i.text||"").toLowerCase()===t.toLowerCase()));
+  return `<div class="yp-part"><h4>${label}</h4><ul class="yp-list">${its.map(it=>`<li class="${it.status==="done"?"done":""}">${goal?`<input type="checkbox" class="yp-chk" data-yp-done="${esc(it.id)}" ${it.status==="done"?"checked":""} aria-label="Done">`:`<span class="yp-dot"></span>`}<input class="yp-text" data-yp-text="${esc(it.id)}" value="${esc(it.text||"")}" aria-label="Edit">${goal?`<input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(it.id)}" value="${esc(it.due||"")}" aria-label="By when"><button type="button" class="yp-owner ${esc(it.owner||"Both")}" data-yp-owner="${esc(it.id)}">${esc(it.owner||"Both")}</button>`:""}<button type="button" class="yp-x" data-yp-del="${esc(it.id)}" aria-label="Delete">×</button></li>`).join("")}</ul>
+    <form class="yp-add" data-yp-add="${part}" data-yp-area="${a.k}"><input placeholder="Add…" aria-label="Add to ${esc(label)}, ${esc(a.n)}"><button class="btn soft" type="submit">Add</button></form>
+    ${ideas.length?`<details class="yp-more"><summary>Need ideas?</summary><div class="yp-ideas">${ideas.map(t=>`<button type="button" class="chip" data-yp-idea="${part}" data-yp-area="${a.k}" data-yp-t="${esc(t)}">+ ${esc(t)}</button>`).join("")}</div></details>`:""}</div>`;
+}
 function renderYearPlan(){
   const w=$("ypWrap"); if(!w) return;
-  const ae=document.activeElement, keep=ae&&ae.closest&&ae.closest("#ypWrap")&&ae.matches("input")?{sel:ae.dataset.ypText?`[data-yp-text="${ae.dataset.ypText}"]`:ae.dataset.ypId?`[data-yp-id="${ae.dataset.ypId}"][data-yp-field="${ae.dataset.ypField}"]`:ae.closest("form")?`form[data-yp-add="${ae.closest("form").dataset.ypAdd}"]${ae.closest("form").dataset.ypArea?`[data-yp-area="${ae.closest("form").dataset.ypArea}"]`:""} input`:null,v:ae.value}:null;
-  const goals=ypItems("goal"), done=goals.filter(g=>g.status==="done").length;
-  const buys=ypItems("buy"), buyTot=sum(buys,b=>Number(b.amount)||0), cap=Math.max(0,avgSaving())*12;
-  const cal=ypItems("cal").sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  const ae=document.activeElement; let keep=null;
+  if(ae&&ae.closest&&ae.closest("#ypWrap")&&ae.matches("input")){ const f=ae.closest("form"); keep={sel:ae.dataset.ypText?`[data-yp-text="${ae.dataset.ypText}"]`:ae.dataset.ypId?`[data-yp-id="${ae.dataset.ypId}"][data-yp-field="${ae.dataset.ypField}"]`:ae.dataset.ypPlan?`[data-yp-plan="${ae.dataset.ypPlan}"]`:f?`form[data-yp-add="${f.dataset.ypAdd}"]${f.dataset.ypArea?`[data-yp-area="${f.dataset.ypArea}"]`:""} input${ae.type==="date"?"[type=date]":":not([type=date])"}`:null,v:ae.value}; }
+  const openIdeas=new Set([...w.querySelectorAll("details.yp-more[open]")].map(d=>d.querySelector("[data-yp-idea]")?.dataset.ypIdea+"|"+d.querySelector("[data-yp-idea]")?.dataset.ypArea));
+  const all=(S.planItems||[]).filter(x=>x.year===YP_YEAR);
+  const buys=all.filter(x=>x.sec==="buy").sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)), buyTot=sum(buys,b=>Number(b.amount)||0), cap=Math.max(0,avgSaving())*12;
+  const cal=all.filter(x=>x.sec==="cal").sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   const t=S.plan||{}, base=Number(t.nwBase2027)||0, stretch=Number(t.nwStretch2027)||0;
   const latest=[...S.snaps].sort((a,b)=>a.month.localeCompare(b.month)).at(-1), cur=latest?Number(latest.net)||0:0;
-  const months=Array.from({length:12},(_,i)=>`${YP_YEAR}-${String(i+1).padStart(2,"0")}`);
   w.innerHTML=`
-  <div class="yp-hero"><div><div class="yp-eyebrow">Bryle &amp; Tintin</div><h2>${YP_PREV} recap, ${YP_YEAR} plan</h2><p>Write it together: add your own, tap an idea to use it, and edit anything in place. Changes show for both of you right away.</p></div>
-    <div class="yp-hero-stats"><div><b>${goals.length}</b><span>goals</span></div><div><b>${done}</b><span>done</span></div><div><b>${ypItems("win").length+ypItems("worked").length+ypItems("didnt").length+ypItems("change").length}</b><span>reflections</span></div></div></div>
+  <div class="yp-hero"><div><div class="yp-eyebrow">Bryle &amp; Tintin</div><h2>${YP_PREV} recap, ${YP_YEAR} plan</h2><p>Go through each part of life together. For each one: what we achieved, what we learned, our goals, and what we'll apply. Tap a card to open it.</p></div></div>
+  ${ypRecap()}
+  <div class="yp-aspects">${YP_ASPECTS.map(a=>{ const n=k=>all.filter(x=>ypSecOf(x)===k&&ypAreaOf(x)===a.k).length, g=all.filter(x=>x.sec==="goal"&&ypAreaOf(x)===a.k), open=S.ypOpen.has(a.k);
+    return `<section class="yp-asp ${open?"open":""}"><button type="button" class="yp-asp-h" data-yp-toggle="${a.k}" aria-expanded="${open}"><span class="yp-ic">${a.i}</span><b>${a.n}</b><span class="yp-counts">${n("win")} wins · ${n("learn")} learnings · ${g.length} goals${g.length?` (${g.filter(x=>x.status==="done").length} done)`:""}</span><span class="yp-chev">${open?"−":"+"}</span></button>
+      ${open?`<div class="yp-asp-b">${YP_PARTS.map(([p,l])=>ypPart(a,p,l)).join("")}</div>`:""}</section>`; }).join("")}</div>
 
-  <h3 class="yp-h">1 · ${YP_PREV} in numbers</h3>${ypRecap()}
-
-  <h3 class="yp-h">2 · Looking back on ${YP_PREV}</h3>
-  <div class="yp-grid2">${Object.entries(YP_LEARN).map(([k,v])=>`<div class="panel yp-card"><div class="ph"><h2>${v.n}</h2><span>${v.hint}</span></div>${ypList(k,{ideas:v.ideas,owner:false,label:v.n})}</div>`).join("")}</div>
-
-  <h3 class="yp-h">3 · ${YP_YEAR} goals, by area</h3>
-  <div class="yp-grid3">${YP_AREAS.map(a=>{ const its=goals.filter(g=>g.area===a.k); return `<div class="panel yp-card"><div class="ph"><h2><span class="yp-ic">${a.i}</span>${a.n}</h2><span>${its.filter(g=>g.status==="done").length}/${its.length} done</span></div>${ypList("goal",{area:a.k,check:true,due:true,owner:true,ideas:a.ideas,label:a.n,ph:"Add a "+a.n.toLowerCase()+" goal…"}).replace(/<ul class="yp-list">[\s\S]*?<\/ul>/,()=>`<ul class="yp-list">${its.map(it=>ypLi(it)).join("")}</ul>`)}</div>`; }).join("")}</div>
-
-  <h3 class="yp-h">4 · Big spends in ${YP_YEAR}</h3>
+  <h3 class="yp-h">${YP_YEAR} calendar</h3>
   <div class="panel">
-    <div class="ph"><h2>${peso(buyTot)} planned</h2><span>${cap?`vs about ${pesoK(cap)} we can save in a year at our recent pace`:"add amounts to see the total"}</span></div>
-    ${cap?`<div class="yp-meter"><i style="width:${Math.min(100,buyTot/cap*100).toFixed(1)}%" class="${buyTot>cap?"over":""}"></i></div><p class="note">${buyTot>cap?`Over by ${peso(buyTot-cap)}. Something needs to move to ${YP_YEAR+1}, or be funded by selling investments.`:`${peso(cap-buyTot)} left for investing after these.`}</p>`:""}
-    <table class="yp-tbl"><thead><tr><th>What</th><th>When</th><th class="num">Amount</th><th>Who</th><th></th></tr></thead><tbody>
-      ${buys.map(b=>`<tr><td><input class="yp-text" data-yp-text="${esc(b.id)}" value="${esc(b.text||"")}" aria-label="Item"></td><td><input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(b.id)}" value="${esc(b.due||"")}" aria-label="Month"></td><td class="num"><input class="yp-mini-in num" inputmode="decimal" data-yp-field="amount" data-yp-id="${esc(b.id)}" value="${b.amount?Number(b.amount).toLocaleString("en-PH"):""}" placeholder="₱" aria-label="Amount"></td><td><button type="button" class="yp-owner ${esc(b.owner||"Both")}" data-yp-owner="${esc(b.id)}">${esc(b.owner||"Both")}</button></td><td><button type="button" class="yp-x" data-yp-del="${esc(b.id)}" aria-label="Delete">×</button></td></tr>`).join("")}
-    </tbody></table>
-    <form class="yp-add" data-yp-add="buy"><input placeholder="Add a big spend…" aria-label="Add a big spend"><button class="btn soft" type="submit">Add</button></form>
-    ${YP_BUY_IDEAS.filter(([n])=>!buys.some(b=>(b.text||"").toLowerCase()===n.toLowerCase())).length?`<div class="yp-ideas"><span>Ideas:</span>${YP_BUY_IDEAS.filter(([n])=>!buys.some(b=>(b.text||"").toLowerCase()===n.toLowerCase())).map(([n,m])=>`<button type="button" class="chip" data-yp-idea="buy" data-yp-t="${esc(n)}" ${m?` data-yp-due="${m}"`:""}>+ ${esc(n)}</button>`).join("")}</div>`:""}
-  </div>
-
-  <h3 class="yp-h">5 · ${YP_YEAR} calendar</h3>
-  <div class="panel">
-    <div class="yp-cal">${months.map(m=>{ const ev=cal.filter(c=>(c.date||"").startsWith(m)); return `<div class="yp-mo ${m.slice(0,7)===THIS_MONTH?"now":""}"><div class="yp-mo-h">${mLabel(m,true)}</div>${ev.map(c=>`<div class="yp-ev"><b>${Number(c.date.slice(8))||""}</b><input class="yp-text" data-yp-text="${esc(c.id)}" value="${esc(c.text||"")}" aria-label="Event"><button type="button" class="yp-x" data-yp-del="${esc(c.id)}" aria-label="Delete">×</button></div>`).join("")}</div>`; }).join("")}</div>
+    ${cal.length?`<ul class="yp-list">${cal.map(c=>`<li><span class="yp-date">${mLabel(c.date.slice(0,7),true)} ${Number(c.date.slice(8))}</span><input class="yp-text" data-yp-text="${esc(c.id)}" value="${esc(c.text||"")}" aria-label="Event"><button type="button" class="yp-x" data-yp-del="${esc(c.id)}" aria-label="Delete">×</button></li>`).join("")}</ul>`:`<p class="note">Trips, the wedding, bonuses, deadlines, review dates.</p>`}
     <form class="yp-add yp-add-cal" data-yp-add="cal"><input type="date" min="${YP_YEAR}-01-01" max="${YP_YEAR}-12-31" aria-label="Date" required><input placeholder="What's happening" aria-label="Event"><button class="btn soft" type="submit">Add</button></form>
-    ${YP_CAL_IDEAS.filter(([,n])=>!cal.some(c=>(c.text||"").toLowerCase()===n.toLowerCase())).length?`<div class="yp-ideas"><span>Ideas:</span>${YP_CAL_IDEAS.filter(([,n])=>!cal.some(c=>(c.text||"").toLowerCase()===n.toLowerCase())).map(([d,n])=>`<button type="button" class="chip" data-yp-idea="cal" data-yp-t="${esc(n)}" data-yp-date="${d}">+ ${esc(n)} · ${mLabel(d.slice(0,7),true)} ${Number(d.slice(8))}</button>`).join("")}</div>`:""}
   </div>
 
-  <h3 class="yp-h">6 · Net worth target for Dec ${YP_YEAR}</h3>
+  <h3 class="yp-h">Big spends in ${YP_YEAR}</h3>
   <div class="panel">
-    <div class="yp-targets">
-      <label>Base target<input class="yp-mini-in num" inputmode="decimal" data-yp-plan="nwBase2027" value="${base?base.toLocaleString("en-PH"):""}" placeholder="e.g. 19,000,000"></label>
-      <label>Stretch target<input class="yp-mini-in num" inputmode="decimal" data-yp-plan="nwStretch2027" value="${stretch?stretch.toLocaleString("en-PH"):""}" placeholder="e.g. 20,600,000"></label>
-    </div>
-    ${base&&cur?`<div class="yp-meter"><i style="width:${Math.min(100,cur/base*100).toFixed(1)}%"></i></div><p class="note">Now ${pesoK(cur)} (${latest?mLabel(latest.month,true)+" "+latest.month.slice(0,4):""}). ${cur>=base?"Base target reached.":`${pesoK(base-cur)} to go${latest?`, about ${pesoK((base-cur)/Math.max(1,monthsBetween(latest.month,YP_YEAR+"-12")))} a month`:""}.`}</p>`:`<p class="note">Set a base target you're confident in and a stretch you'd celebrate. Progress follows your latest net worth.</p>`}
+    <div class="ph"><h2>${peso(buyTot)} planned</h2><span>${cap?`we save about ${pesoK(cap)} a year at our recent pace`:""}</span></div>
+    ${cap&&buyTot?`<div class="yp-meter"><i style="width:${Math.min(100,buyTot/cap*100).toFixed(1)}%" class="${buyTot>cap?"over":""}"></i></div><p class="note">${buyTot>cap?`Over by ${peso(buyTot-cap)}: move something to ${YP_YEAR+1} or plan to sell investments.`:`${peso(cap-buyTot)} left to invest after these.`}</p>`:""}
+    ${buys.length?`<ul class="yp-list">${buys.map(b=>`<li><input class="yp-text" data-yp-text="${esc(b.id)}" value="${esc(b.text||"")}" aria-label="Item"><input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(b.id)}" value="${esc(b.due||"")}" aria-label="Month"><input class="yp-mini-in num" inputmode="decimal" data-yp-field="amount" data-yp-id="${esc(b.id)}" value="${b.amount?Number(b.amount).toLocaleString("en-PH"):""}" placeholder="₱ amount" aria-label="Amount"><button type="button" class="yp-x" data-yp-del="${esc(b.id)}" aria-label="Delete">×</button></li>`).join("")}</ul>`:""}
+    <form class="yp-add" data-yp-add="buy"><input placeholder="e.g. Wedding, condo down payment, car, trips" aria-label="Add a big spend"><button class="btn soft" type="submit">Add</button></form>
   </div>
 
-  <h3 class="yp-h">7 · How we'll stay on track</h3>
-  <div class="panel yp-card">${ypList("check",{check:true,ideas:YP_CHECK_IDEAS,label:"check-ins",ph:"Add a habit or check-in…"})}</div>`;
-  if(keep&&keep.sel){ const el=w.querySelector(keep.sel); if(el){ el.focus({preventScroll:true}); if(el.value!==keep.v&&!el.type.match(/month|date/)) el.value=keep.v; } }
+  <h3 class="yp-h">Net worth target, Dec ${YP_YEAR}</h3>
+  <div class="panel">
+    <div class="yp-targets"><label>Base<input class="yp-mini-in num" inputmode="decimal" data-yp-plan="nwBase2027" value="${base?base.toLocaleString("en-PH"):""}" placeholder="₱"></label><label>Stretch<input class="yp-mini-in num" inputmode="decimal" data-yp-plan="nwStretch2027" value="${stretch?stretch.toLocaleString("en-PH"):""}" placeholder="₱"></label></div>
+    ${base&&cur?`<div class="yp-meter"><i style="width:${Math.min(100,cur/base*100).toFixed(1)}%"></i></div><p class="note">Now ${pesoK(cur)}. ${cur>=base?"Base target reached.":`${pesoK(base-cur)} to go.`}</p>`:""}
+  </div>`;
+  w.querySelectorAll("details.yp-more").forEach(d=>{ const b=d.querySelector("[data-yp-idea]"); if(b&&openIdeas.has(b.dataset.ypIdea+"|"+b.dataset.ypArea)) d.open=true; });
+  if(keep&&keep.sel){ const el=w.querySelector(keep.sel); if(el){ el.focus({preventScroll:true}); if(el.value!==keep.v&&!/month|date/.test(el.type)) el.value=keep.v; } }
 }
+document.addEventListener("click",e=>{ const tg=e.target.closest("[data-yp-toggle]"); if(!tg) return; const k=tg.dataset.ypToggle; if(S.ypOpen.has(k)) S.ypOpen.delete(k); else S.ypOpen.add(k); renderYearPlan(); });
+
 function ypLi(it){ return `<li class="${it.status==="done"?"done":""}"><input type="checkbox" class="yp-chk" data-yp-done="${esc(it.id)}" ${it.status==="done"?"checked":""} aria-label="Done"><input class="yp-text" data-yp-text="${esc(it.id)}" value="${esc(it.text||"")}" aria-label="Edit goal"><input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(it.id)}" value="${esc(it.due||"")}" aria-label="By when"><button type="button" class="yp-owner ${esc(it.owner||"Both")}" data-yp-owner="${esc(it.id)}" title="Tap to change who owns this">${esc(it.owner||"Both")}</button><button type="button" class="yp-x" data-yp-del="${esc(it.id)}" aria-label="Delete">×</button></li>`; }
 document.addEventListener("submit",async e=>{ const f=e.target.closest("[data-yp-add]"); if(!f) return; e.preventDefault(); const sec=f.dataset.ypAdd, ins=f.querySelectorAll("input");
   if(sec==="cal"){ const d=ins[0].value, t=ins[1].value.trim(); if(!d||!t){ toast("Add a date and what's happening."); return; } if(await ypAdd("cal",{date:d,text:t.slice(0,120)})){ ins[1].value=""; } return; }
   const t=ins[0].value.trim(); if(!t) return; if(await ypAdd(sec,{text:t.slice(0,160),...(f.dataset.ypArea?{area:f.dataset.ypArea}:{})})) ins[0].value=""; });
 document.addEventListener("click",async e=>{
   const id=e.target.closest("[data-yp-idea]"); if(id){ const sec=id.dataset.ypIdea, body={text:id.dataset.ypT}; if(id.dataset.ypDate) body.date=id.dataset.ypDate; if(id.dataset.ypDue) body.due=id.dataset.ypDue;
-    if(sec==="goal"){ const f=id.closest(".yp-card").querySelector("form[data-yp-area]"); if(f) body.area=f.dataset.ypArea; } id.disabled=true; await ypAdd(sec,body); return; }
+    if(id.dataset.ypArea) body.area=id.dataset.ypArea; id.disabled=true; await ypAdd(sec,body); return; }
   const ow=e.target.closest("[data-yp-owner]"); if(ow){ const it=(S.planItems||[]).find(x=>x.id===ow.dataset.ypOwner); if(it){ const nx=ypOwners.at((ypOwners.indexOf(it.owner||"Both")+1)%3); ypSet(it.id,{owner:nx}); } return; }
   const dl=e.target.closest("[data-yp-del]"); if(dl){ ypDel(dl.dataset.ypDel); return; }
 });
