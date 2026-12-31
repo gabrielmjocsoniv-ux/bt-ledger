@@ -612,6 +612,20 @@ body[data-tab="yearplan"][data-ypv="board"] .fab,body[data-tab="yearplan"][data-
 @media (max-width:600px){.det-row{grid-template-columns:56px minmax(0,1fr) auto;gap:8px;padding:9px 10px}.det-row .w{display:none}.det-ctl{margin-left:0;width:100%;justify-content:space-between}}
 .brow.tot{border-top:2px solid var(--line);background:var(--sunk)}.brow.tot b{font-weight:700}.bcell .bpct{font-style:normal;color:var(--muted);font-size:.78rem;margin-left:6px}.bcell .bpct.neg{color:var(--neg,#C0392B)}
 #patPie svg text,#ovDonut svg text{pointer-events:none}
+.pagehead .subtabs{margin-top:14px;width:auto;display:inline-flex}
+
+/* ===== B layout pass ===== */
+.main-in>section{display:grid;gap:20px}.main-in>section[hidden]{display:none}
+.g{align-items:stretch}
+.bills2{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}.bills2>.track,.bills2>p{grid-column:1/-1}
+.moved2{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}.moved2>:not(.mvrow){grid-column:1/-1}
+.top2{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+details.recadd{margin-top:14px}details.recadd>summary{list-style:none;display:inline-flex;cursor:pointer}details.recadd>summary::-webkit-details-marker{display:none}details.recadd[open]>summary{margin-bottom:14px}
+.binsl{display:grid;gap:10px}.bin{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:12px;border-radius:12px;background:var(--sunk);font-size:.9rem;line-height:1.5}.bin i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:800}.bin i.r{background:#FDE8E8;color:#C0392B}.bin i.g{background:#E3F5EA;color:#1E8E5A}.bin i.b{background:#E8EEFF;color:#2F55E4}.bin b{font-weight:700}
+@media (max-width:900px){.bills2,.moved2,.top2{grid-template-columns:1fr}}
+#billList .row,.bills2 .row{grid-template-columns:46px minmax(0,1fr)!important}#billList .row .meta,.bills2 .row .meta{grid-column:2;justify-content:flex-start;flex-wrap:wrap;margin-top:2px}
+.c5 .donut-wrap{grid-template-columns:140px minmax(0,1fr);gap:16px}.c5 .donut-wrap svg{width:140px;height:auto}
+@media (max-width:480px){.c5 .donut-wrap{grid-template-columns:1fr;justify-items:center}.c5 .donut-wrap .legend{width:100%}}
 </style>
 </head>
 <body>
@@ -619,15 +633,11 @@ body[data-tab="yearplan"][data-ypv="board"] .fab,body[data-tab="yearplan"][data-
   <aside class="rail">
     <div class="brand"><div class="mono">B&amp;T</div><div><b>Bryle &amp; Tintin</b><small>One household, one pot</small></div></div>
     <nav class="nav" role="tablist" aria-label="Sections">
-      <button role="tab" data-go="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-      <button role="tab" data-go="activity"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</button>
-      <button role="tab" data-go="patterns"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Patterns</button>
-      <button role="tab" data-go="budget"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/></svg>Budget &amp; Recurring</button>
-      <button role="tab" data-go="yearplan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3"/></svg>2027 Plan</button>
-      
-      <button role="tab" data-go="networth"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>Net Worth</button>
-      <button role="tab" data-go="whatif"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>What If</button>
-      <button role="tab" data-go="loans"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></svg>Loans</button>
+      <button role="tab" data-go="overview" data-grp="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+      <button role="tab" data-go="patterns" data-grp="spending"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Spending</button>
+      <button role="tab" data-go="budget" data-grp="budget"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/></svg>Budget</button>
+      <button role="tab" data-go="networth" data-grp="wealth"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>Wealth</button>
+      <button role="tab" data-go="yearplan" data-grp="yearplan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3"/></svg>2027 Plan</button>
     </nav>
     <div class="rail-foot">
       <button class="rail-add" data-add>+ Log an entry</button>
@@ -637,7 +647,7 @@ body[data-tab="yearplan"][data-ypv="board"] .fab,body[data-tab="yearplan"][data-
 
   <main class="main"><div class="main-in">
     <div class="pagehead">
-      <div><h1 id="pageTitle">Home</h1><p id="pageSub"></p></div>
+      <div><h1 id="pageTitle">Home</h1><p id="pageSub"></p><div class="seg subtabs" id="subTabs" hidden></div></div>
       <div class="month" id="monthBox" aria-label="Month">
         <button class="icon-btn" id="prevM" aria-label="Previous month">&#8249;</button>
         <b id="mLabel">Month</b>
@@ -650,16 +660,16 @@ body[data-tab="yearplan"][data-ypv="board"] .fab,body[data-tab="yearplan"][data-
     <!-- HOME -->
     <section data-tab="overview">
       <div class="hero" id="hero"></div>
-      <div class="panel"><div class="ph"><h2>What the numbers say</h2><span id="insCount"></span></div><div class="insights" id="insights"></div></div>
       <div class="g">
-        <div class="panel c6"><div class="ph"><h2>Where it went</h2><span>tap a category</span></div><div id="ovDonut"></div></div>
-        <div class="panel c6"><div class="ph"><h2>Budget pulse</h2><span id="pulseNote"></span></div><div id="ovPulse" class="bars"></div></div>
+        <div class="panel c7"><div class="ph"><h2>What stands out</h2><span id="insCount"></span></div><div class="insights" id="insights"></div></div>
+        <div class="panel c5"><div class="ph"><h2>Budget this month</h2><button class="mini primary" data-go="budget">Full budget</button></div><p class="note" id="pulseNote" style="margin:-6px 0 10px"></p><div id="ovPulse" class="bars"></div></div>
+        <div class="panel c5"><div class="ph"><h2>Where it went</h2><span>tap a category</span></div><div id="ovDonut"></div></div>
+        <div class="panel c7"><div class="ph"><h2>Cash flow</h2><span>12 months to the selected month</span></div><div id="ovFlow"></div></div>
         <div class="panel c12 catdet" id="ovDetail" hidden></div>
-        <div class="panel c7"><div class="ph"><h2>Spending calendar</h2><span>darker = heavier day · tap a day</span></div><div id="ovCal"></div></div>
-        <div class="panel c5"><div class="ph"><h2>Due this month</h2><button class="mini primary" data-go="budget">Manage</button></div><div id="ovBills"></div>
+        <div class="panel c7"><div class="ph"><h2>Latest entries</h2><button class="mini primary" data-go="activity">See all</button></div><div id="ovRecent"></div></div>
+        <div class="panel c5"><div class="ph"><h2>Spending calendar</h2><span>tap a day</span></div><div id="ovCal"></div>
           <div class="ph" style="margin-top:22px"><h2>Paid from</h2><span>whose account</span></div><div id="ovWho"></div></div>
-        <div class="panel c12"><div class="ph"><h2>Cash flow</h2><span>12 months to the selected month</span></div><div id="ovFlow"></div></div>
-        <div class="panel c12"><div class="ph"><h2>Latest entries</h2><button class="mini primary" data-go="activity">See all</button></div><div id="ovRecent"></div></div>
+        <div class="panel c12"><div class="ph"><h2>Due this month</h2><button class="mini primary" data-go="budget">Manage</button></div><div id="ovBills" class="bills2"></div></div>
       </div>
     </section>
 
@@ -695,9 +705,9 @@ body[data-tab="yearplan"][data-ypv="board"] .fab,body[data-tab="yearplan"][data-
         <div class="panel c6"><div class="ph"><h2>By day of week</h2><span>average per day, items under ₱20k</span></div><div id="patWeek"></div></div>
         <div class="panel c6"><div class="ph"><h2>Through the year</h2><span>average by calendar month, all history</span></div><div id="patSeason"></div></div>
         <div class="panel c12"><div class="ph"><h2>Category trends</h2><span id="patCatsSub">last 12 months · arrow compares last 3 full months to the 3 before</span></div><div id="patCats"></div></div>
-        <div class="panel c7"><div class="ph"><h2>Needs vs wants</h2><span id="patNWSub">last 12 months</span></div><div id="patNW"></div></div>
-        <div class="panel c5"><div class="ph"><h2>Payday effect</h2><span>everyday spending by cutoff</span></div><div id="patCut"></div>
-          <div class="ph" style="margin-top:22px"><h2>Where it goes most</h2><span>by item</span></div><div id="patTop"></div></div>
+        <div class="panel c8"><div class="ph"><h2>Needs vs wants</h2><span id="patNWSub">last 12 months</span></div><div id="patNW"></div></div>
+        <div class="panel c4"><div class="ph"><h2>Payday effect</h2><span>everyday spending by cutoff</span></div><div id="patCut"></div></div>
+        <div class="panel c12"><div class="ph"><h2>Where it goes most</h2><span>biggest items</span></div><div id="patTop" class="top2"></div></div>
       </div>
     </section>
 
@@ -705,20 +715,17 @@ body[data-tab="yearplan"][data-ypv="board"] .fab,body[data-tab="yearplan"][data-
     <section data-tab="budget">
       <div class="kpis" id="bKpis"></div>
       <div class="g">
-        <div class="panel c5">
-          <div class="ph"><h2>The plan</h2><span>applies every month</span></div>
-          <div class="formgrid">
-            <div class="field"><label for="planInc">Expected monthly income (₱)</label><input type="number" id="planInc" min="0" step="1000" inputmode="decimal" placeholder="0"></div>
-            <div class="field"><label for="planRate">Target savings rate (%)</label><input type="number" id="planRate" min="0" max="90" step="1" inputmode="numeric" placeholder="20"></div>
-          </div>
-          <div class="ph" style="margin-top:22px"><h2>50 / 30 / 20 check</h2><span id="ntwBase"></span></div>
-          <div id="ntw" class="bars"></div>
-          <p class="note" style="margin-top:12px">A common guide: about half of income to needs, a third to wants, a fifth or more to savings. Tag each category as a need or want in the table.</p>
-        </div>
+        <div class="panel c8">
+        <div class="ph"><h2>Category budgets</h2><div class="seg" style="width:auto" id="budView"><button type="button" data-budview="year">Full year</button><button type="button" data-budview="month">Per month</button></div><span>saves when you leave a field</span></div>
+        <div class="brow h"><span>Category</span><span>Type</span><span style="text-align:right" id="budHead">Budget</span><span id="budSpentHead">Spent · projected</span><span></span></div>
+        <div id="bRows"></div>
+        <form class="actions" id="addCat" style="margin-top:14px"><input id="newCat" placeholder="New category" aria-label="New category" style="flex:1 1 200px;width:auto"><button class="btn ghost" type="submit">Add category</button></form>
+      </div>
+        <div class="panel c4"><div class="ph"><h2>What stands out</h2><span id="bInsSub"></span></div><div class="binsl" id="bIns"></div></div>
         <div class="panel c7">
           <div class="ph"><h2>Recurring income &amp; expenses</h2><span id="billSum"></span></div>
           <div id="billList"></div>
-          <form class="formgrid" id="billForm" autocomplete="off" style="margin-top:14px">
+          <details class="recadd" id="recAdd"><summary class="btn ghost">+ Add a recurring item</summary><form class="formgrid" id="billForm" autocomplete="off" style="margin-top:14px">
             <div class="field"><label for="bName">Name</label><input id="bName" placeholder="e.g. Salary, Meralco, Rent" required></div>
             <div class="field"><label for="rType">Type</label><select id="rType"><option value="expense">Expense</option><option value="income">Income</option></select></div>
             <div class="field"><label for="bAmt">Usual amount (₱)</label><input id="bAmt" type="number" min="0" step="0.01" inputmode="decimal" required></div>
@@ -732,13 +739,18 @@ body[data-tab="yearplan"][data-ypv="board"] .fab,body[data-tab="yearplan"][data-
             <div class="actions"><button class="btn" type="submit" id="bSave">Add</button><button class="btn ghost" type="button" id="bCancel" hidden>Cancel</button></div>
           </form>
           <p class="note">Auto items are logged as their dates arrive, whenever either of you opens the ledger. Remind items wait for you to confirm the actual amount.</p>
+        </details>
         </div>
-      </div>
-      <div class="panel">
-        <div class="ph"><h2>Category budgets</h2><div class="seg" style="width:auto" id="budView"><button type="button" data-budview="year">Full year</button><button type="button" data-budview="month">Per month</button></div><span>saves when you leave a field</span></div>
-        <div class="brow h"><span>Category</span><span>Type</span><span style="text-align:right" id="budHead">Budget</span><span id="budSpentHead">Spent · projected</span><span></span></div>
-        <div id="bRows"></div>
-        <form class="actions" id="addCat" style="margin-top:14px"><input id="newCat" placeholder="New category" aria-label="New category" style="flex:1 1 200px;width:auto"><button class="btn ghost" type="submit">Add category</button></form>
+        <div class="panel c5">
+          <div class="ph"><h2>The plan</h2><span>applies every month</span></div>
+          <div class="formgrid">
+            <div class="field"><label for="planInc">Expected monthly income (₱)</label><input type="number" id="planInc" min="0" step="1000" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label for="planRate">Target savings rate (%)</label><input type="number" id="planRate" min="0" max="90" step="1" inputmode="numeric" placeholder="20"></div>
+          </div>
+          <div class="ph" style="margin-top:22px"><h2>50 / 30 / 20 check</h2><span id="ntwBase"></span></div>
+          <div id="ntw" class="bars"></div>
+          <p class="note" style="margin-top:12px">A common guide: about half of income to needs, a third to wants, a fifth or more to savings. Tag each category as a need or want in the table.</p>
+        </div>
       </div>
     </section>
 
@@ -782,12 +794,12 @@ body[data-tab="yearplan"][data-ypv="board"] .fab,body[data-tab="yearplan"][data-
         <div class="bs-wrap" id="bsWrap"><table class="bs" id="bsTable"></table></div>
       </div>
       <div class="g">
-        <div class="panel c5"><div class="ph"><h2>What moved</h2><span id="nwMovedSub"></span></div><div id="nwMoved"></div></div>
-        <div class="panel c7"><div class="ph"><h2>Net worth over time</h2><div class="seg" id="nwRange" style="width:auto"><button type="button" data-r="12">1Y</button><button type="button" data-r="36">3Y</button><button type="button" data-r="0">All</button></div></div><div id="nwChart"></div></div>
-        <div class="panel c8"><div class="ph"><h2>How it's built</h2><div class="seg" id="nwMode" style="width:auto"><button type="button" data-m="abs">Pesos</button><button type="button" data-m="pct">Share</button></div></div><div id="nwStack"></div></div>
+        <div class="panel c8"><div class="ph"><h2>Net worth over time</h2><div class="seg" id="nwRange" style="width:auto"><button type="button" data-r="12">1Y</button><button type="button" data-r="36">3Y</button><button type="button" data-r="0">All</button></div></div><div id="nwChart"></div></div>
         <div class="panel c4"><div class="ph"><h2>Growth</h2><span id="nwGrowthSpan"></span></div><div class="stat-list" id="nwGrowth"></div></div>
-        <div class="panel c6"><div class="ph"><h2>Health check</h2></div><div class="stat-list" id="nwHealth"></div></div>
-        <div class="panel c6"><div class="ph"><h2>Whose name it's under</h2><span>all shared, tracked by account</span></div><div id="nwWho"></div></div>
+        <div class="panel c8"><div class="ph"><h2>How it's built</h2><div class="seg" id="nwMode" style="width:auto"><button type="button" data-m="abs">Pesos</button><button type="button" data-m="pct">Share</button></div></div><div id="nwStack"></div></div>
+        <div class="panel c4"><div class="ph"><h2>Health check</h2></div><div class="stat-list" id="nwHealth"></div>
+          <div class="ph" style="margin-top:22px"><h2>Whose name it's under</h2></div><div id="nwWho"></div></div>
+        <div class="panel c12"><div class="ph"><h2>What moved</h2><span id="nwMovedSub"></span></div><div id="nwMoved" class="moved2"></div></div>
       </div>
     </section>
 
@@ -883,14 +895,14 @@ body[data-tab="yearplan"][data-ypv="board"] .fab,body[data-tab="yearplan"][data-
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261231h";
+(function(){ const BUILD="20261231i";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261231h"></script>
-<script src="config.js?v=20261231h"></script>
-<script src="connect.js?v=20261231h"></script>
+<script src="supabase.js?v=20261231i"></script>
+<script src="config.js?v=20261231i"></script>
+<script src="connect.js?v=20261231i"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -907,7 +919,7 @@ const WHO = ["Joint","Bryle","Tintin"];
 const NICK = w => w==="Gab"?"Bryle":w==="Steph"?"Tintin":(w||"Joint");
 const PALETTE = ["#4A68DA","#D9A54E","#3A9C8C","#BC5A8F","#8A73D9","#D9705F","#5AA9D6","#93A84A","#CF8D4A","#6C7AA0","#A877C9","#4C9A72","#C9668B","#7F98E8","#A98863","#62B0A3","#A3AAC2"];
 const GOAL_PRESETS = [{n:"Wedding",t:1500000,m:12},{n:"Emergency fund",t:0,m:12,emer:true},{n:"Honeymoon",t:300000,m:14},{n:"House down payment",t:2000000,m:48},{n:"New car",t:1200000,m:30},{n:"First baby fund",t:500000,m:36}];
-const TITLES = {overview:["Home","How the household is doing this month."],activity:["Activity","Every peso in and out, searchable."],budget:["Budget & Recurring","Plan the month, automate what repeats."],patterns:["Patterns","How you two actually spend, read from every entry."],loans:["Loans","Amortization with every cost, editable month by month."],networth:["Net Worth","Everything you own, minus everything you owe."],whatif:["What If","Play with the numbers and see where they lead."],yearplan:["2027 Plan","Our year together: recap, goals, savings and plans."]};
+const TITLES = {overview:["Home","How the household is doing this month."],activity:["Spending","Every peso in and out, searchable."],budget:["Budget","Your BT Tracker plan vs what you actually spent, plus recurring bills."],patterns:["Spending","Where the money goes and how it is changing."],loans:["Wealth","Loans: amortization with every cost."],networth:["Wealth","Everything you own, minus everything you owe."],whatif:["Wealth","Play with the numbers and see where they lead."],yearplan:["2027 Plan","Our year together: recap, goals, savings and plans."]};
 
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
@@ -967,10 +979,14 @@ function catSpend(k){ const m={}; monthTx(k).filter(isExp).forEach(t=>{const c=t
 
 /* ================= tabs ================= */
 const TABS=Object.keys(TITLES);
+const GROUPS={overview:["overview"],spending:["patterns","activity"],budget:["budget"],wealth:["networth","loans","whatif"],yearplan:["yearplan"]};
+const SUBLABEL={patterns:"Insights",activity:"All entries",networth:"Net worth",loans:"Loans",whatif:"What if"};
+const grpOf=t=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(t))||"overview";
 function setTab(t){
   if(t==="goals") t="yearplan"; if(!TABS.includes(t)) t="overview"; S.tab=t; document.body.dataset.tab=t;
   document.querySelectorAll("section[data-tab]").forEach(s=>s.hidden=s.dataset.tab!==t);
-  document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.go===t));
+  const G=grpOf(t); document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.grp===G));
+  const st=$("subTabs"); if(GROUPS[G].length>1){ st.hidden=false; st.innerHTML=GROUPS[G].map(x=>`<button type="button" data-go="${x}" aria-pressed="${x===t}">${SUBLABEL[x]}</button>`).join(""); } else st.hidden=true;
   $("pageTitle").textContent=TITLES[t][0]; $("pageSub").textContent=TITLES[t][1];
   $("monthBox").hidden = ["whatif","goals","networth","patterns","loans","yearplan"].includes(t);
   try{ history.replaceState(null,"","#"+t); }catch(e){}
@@ -1073,8 +1089,8 @@ function renderHome(){
   { const d=$("ovDetail"); if(d){ if(sel){ const topKeys=new Set(top.map(x=>x[0])); const ex=monthTx(k).filter(isExp); const list=sel.k==="Others"?ex.filter(t=>!topKeys.has(t.category||"Uncategorized")):ex.filter(t=>(t.category||"Uncategorized")===sel.k); d.innerHTML=catDetailHTML(list,sel.k,mLabel(k),'data-detclose="ov"'); d.hidden=false; } else d.hidden=true; } }
 
   const cats=expCats(); const csm=catSpend(k);
-  let rows=cats.map(c=>({n:c.name,b:c.amount,s:csm[c.name]||0})).filter(r=>r.b>0||r.s>0).sort((a,b)=>(b.b?b.s/b.b:-1)-(a.b?a.s/a.b:-1)||b.s-a.s).slice(0,6); const mx=Math.max(0,...rows.map(r=>r.s)); rows.forEach(r=>r.max=mx);
-  $("pulseNote").textContent = k===THIS_MONTH?"bar = spent · stripes = projected · line = today":"";
+  const allRows=cats.map(c=>({n:c.name,b:c.amount,s:csm[c.name]||0})); let rows=allRows.filter(r=>r.s>0).sort((a,b)=>b.s-a.s).slice(0,8); const idle=allRows.filter(r=>!r.s&&r.b>0); const mx=Math.max(0,...rows.map(r=>r.s)); rows.forEach(r=>r.max=mx);
+  $("pulseNote").textContent = `${peso(sum(allRows,r=>r.s))} of ${peso(sum(allRows,r=>r.b))} monthly budget used`+(idle.length?` · nothing yet in ${idle.length} categor${idle.length===1?"y":"ies"}`:"");
   $("ovPulse").innerHTML = rows.length ? rows.map(r=>pulseRow(r,pf,k)).join("") : `<div class="empty"><b>No budgets yet</b>Set amounts in <a href="#budget" data-go="budget" style="color:var(--royal)">Budget &amp; Bills</a> to see each category's pace.</div>`;
 
   renderCal(k);
@@ -1086,7 +1102,7 @@ function renderHome(){
   const months=[...Array(12)].map((_,i)=>shiftMonth(k,i-11)); const data=months.map(m=>({m,...totals(m)}));
   $("ovFlow").innerHTML = data.some(d=>d.inc||d.exp) ? flowChart(data,k) : `<p class="note">Income and spending bars build up month by month, with your savings rate traced on top.</p>`;
 
-  const recent=[...S.txns].sort(txSort).slice(0,6);
+  const recent=[...S.txns].sort(txSort).slice(0,8);
   $("ovRecent").innerHTML = recent.length ? recent.map(t=>txRow(t,false)).join("") : `<div class="empty"><b>Your ledger is empty</b>Log an expense or a paycheck with the + button. You both see entries the moment they're saved.</div>`;
 }
 function pulseRow(r,pf,k){
@@ -1361,7 +1377,38 @@ function renderBudget(){
       <button class="mini danger" data-del-cat="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">✕</button></div>`; }).join("")
       + (Y?`<div class="brow tot"><span class="n"><b>Total</b></span><span></span><b style="text-align:right">${peso(sum(cats,c=>c.annual))}</b><div class="bcell"><span><b>${peso(sum(cats,c=>ys[c.name]||0))}</b> spent · ${pct(sum(cats,c=>ys[c.name]||0)/(sum(cats,c=>c.annual)||1))} of budget</span></div><span></span></div>`:"");
   }
+  renderBudgetInsights(k);
   renderRecurring();
+}
+
+function renderBudgetInsights(k){
+  const Y=S.budView!=="month", yr=String(k).slice(0,4), cats=expCats(), out=[];
+  const pick=Y?(t=>String(t.date).startsWith(yr)):(t=>String(t.date).slice(0,7)===k);
+  const ex=S.txns.filter(t=>isExp(t)&&pick(t)), by={}; ex.forEach(t=>{const c=t.category||"Uncategorized"; by[c]=(by[c]||0)+(Number(t.amount)||0)});
+  const rows=cats.map(c=>({n:c.name,b:Y?c.annual:c.amount,s:by[c.name]||0,kind:c.kind}));
+  const B=sum(rows,r=>r.b), Sp=sum(ex,t=>t.amount), lbl=Y?yr:mLabel(k);
+  const curY=yr===String(THIS_MONTH).slice(0,4), mDone=Y?(curY?Number(String(THIS_MONTH).slice(5,7)):12):1;
+  const over=rows.filter(r=>r.b&&r.s>r.b).sort((a,b)=>(b.s-b.b)-(a.s-a.b));
+  const big=n=>{ const l=ex.filter(t=>(t.category||"Uncategorized")===n).sort((a,b)=>b.amount-a.amount)[0]; return l?`Biggest: ${esc(l.note||l.category)}, ${peso(l.amount)} (${mLabel(String(l.date).slice(0,7),true)}).`:""; };
+  if(Y){
+    const top=over[0];
+    $("bKpis").innerHTML=kpi(`Budget ${yr}`,peso(B),`${peso(B/12)} a month`)+kpi(`Spent in ${yr}`,peso(Sp),`${pct(B?Sp/B:0)} of budget`,Sp>B?"neg":"")
+      +kpi(Sp>B?"Over budget by":"Left in budget",peso(Math.abs(B-Sp)),`${over.length} categor${over.length===1?"y":"ies"} over`,Sp>B?"neg":"")
+      +kpi("Monthly average",peso(Sp/mDone),`vs ${peso(B/12)} planned`,Sp/mDone>B/12?"wrn":"")
+      +(top?kpi(`Excluding ${top.n}`,pct(B-top.b?(Sp-top.s)/(B-top.b):0),"of the rest of the budget",(Sp-top.s)>(B-top.b)?"neg":""):"");
+  }
+  over.slice(0,4).forEach(r=>out.push({c:"r",i:"!",t:`<b>${esc(r.n)} ${r.s/r.b>=2?`ran ${(r.s/r.b).toFixed(1)}x budget`:`is ${pct(r.s/r.b-1)} over`}.</b> ${peso(r.s)} vs ${peso(r.b)}, ${peso(r.s-r.b)} over. ${big(r.n)}`}));
+  if(over.length){ const top=over[0], restB=B-top.b, restS=Sp-top.s; if(restB>0) out.push({c:restS<=restB?"g":"b",i:"i",t:`Without ${esc(top.n)}, you ${Y&&!curY||!Y?"finished":"are"} at <b>${pct(restS/restB)} of budget</b> (${peso(restS)} of ${peso(restB)}).`}); }
+  rows.filter(r=>r.b>=(Y?20000:2000)&&r.s/r.b<.5).sort((a,b)=>(b.b-b.s)-(a.b-a.s)).slice(0,2).forEach(r=>out.push({c:"g",i:"✓",t:`<b>${esc(r.n)} used only ${pct(r.s/r.b)}.</b> ${peso(r.b-r.s)} of ${peso(r.b)} unspent.`}));
+  const noBud=rows.filter(r=>!r.b&&r.s>0); if(noBud.length) out.push({c:"b",i:"i",t:`<b>${peso(sum(noBud,r=>r.s))} has no budget</b> (${noBud.map(r=>esc(r.n)).join(", ")}). Add one so the total is complete.`});
+  if(Y){ const mon={}; ex.forEach(t=>{const m=String(t.date).slice(0,7); (mon[m]=mon[m]||{v:0,c:{}}); mon[m].v+=t.amount; mon[m].c[t.category]=(mon[m].c[t.category]||0)+t.amount;});
+    const ms=Object.entries(mon).sort((a,b)=>b[1].v-a[1].v); if(ms.length>2){ const [m,d]=ms[0], tc=Object.entries(d.c).sort((a,b)=>b[1]-a[1])[0]; out.push({c:"b",i:"i",t:`<b>${mLabel(m)} was the heaviest month</b> at ${peso(d.v)}, ${(d.v/(Sp/ms.length)).toFixed(1)}x your average. ${esc(tc[0])} alone was ${peso(tc[1])}.`}); }
+    const py=String(Number(yr)-1), lim=curY?String(THIS_MONTH):yr+"-12", prev=sum(S.txns.filter(t=>isExp(t)&&String(t.date).startsWith(py)&&String(t.date).slice(5,7)<=lim.slice(5,7)),t=>t.amount);
+    if(prev) out.push({c:Sp>prev?"r":"g",i:Sp>prev?"↑":"↓",t:`<b>${Sp>prev?pct(Sp/prev-1)+" more":pct(1-Sp/prev)+" less"} than ${py}</b> over the same months (${peso(Sp)} vs ${peso(prev)}).`});
+    const need=sum(rows.filter(r=>r.kind==="need"),r=>r.s); if(Sp) out.push({c:"b",i:"i",t:`<b>Needs ${pct(need/Sp)}, wants ${pct(1-need/Sp)}</b> of what you spent in ${yr}, using each category's Need/Want tag.`});
+  }
+  $("bInsSub").textContent=lbl;
+  $("bIns").innerHTML=out.length?out.map(o=>`<div class="bin"><i class="${o.c}">${o.i}</i><div>${o.t}</div></div>`).join(""):`<p class="note">Everything is within budget for ${lbl}.</p>`;
 }
 $("bRows").addEventListener("focusout",()=>setTimeout(()=>{ if(S.pendingBudget&&!$("bRows").contains(document.activeElement)) renderBudget(); },0));
 async function ensureBudgetDocs(){ if(S.budgets.length) return true; for(const c of expCats()){ if(!(await write(db=>db.doc("budgets/"+c.id).set({category:c.name,amount:0,kind:c.kind,order:c.order})))) return false; } return true; }
