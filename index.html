@@ -698,6 +698,11 @@ body.modal-open{overflow:hidden}
 @media (max-width:640px){.tq-grid{grid-template-columns:1fr!important}.tq-form{grid-template-columns:1fr 1fr}.tq-form input,.tq-form button{grid-column:1/-1}}
 .yp-calwrap{align-items:start}
 .yp-targets .tq-grid,.yp-targets .tq-form{width:100%}
+.tq-ta{resize:none;overflow:hidden;width:100%;border:0;background:transparent;font:inherit;font-weight:600;font-size:.92rem;line-height:1.35;padding:0;color:var(--ink);field-sizing:content;min-height:1.35em}
+.tq-li.done .tq-ta{text-decoration:line-through;color:var(--muted)}
+.tq-tag.none{background:transparent;border:1px dashed var(--line);color:var(--faint)}
+.yp-part .tq-li{grid-template-columns:20px minmax(0,1fr) 18px}
+.tq-li>.yp-chk{align-self:start!important;margin:2px 0 0!important}
 </style>
 </head>
 <body>
@@ -968,14 +973,14 @@ body.modal-open{overflow:hidden}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261231p";
+(function(){ const BUILD="20261231q";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261231p"></script>
-<script src="config.js?v=20261231p"></script>
-<script src="connect.js?v=20261231p"></script>
+<script src="supabase.js?v=20261231q"></script>
+<script src="config.js?v=20261231q"></script>
+<script src="connect.js?v=20261231q"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -2451,7 +2456,7 @@ S.ypOpen=S.ypOpen||new Set();
 function ypPart(a,part,label){
   const its=(S.planItems||[]).filter(x=>x.year===YP_YEAR&&ypSecOf(x)===part&&ypAreaOf(x)===a.k).sort((p,q)=>(p.createdAt||0)-(q.createdAt||0));
   const goal=part==="goal", ideas=(a[part]||[]).filter(t=>!its.some(i=>(i.text||"").toLowerCase()===t.toLowerCase()));
-  return `<div class="yp-part"><h4>${label}</h4><ul class="yp-list">${its.map(it=>`<li class="${it.status==="done"?"done":""}">${goal?`<input type="checkbox" class="yp-chk" data-yp-done="${esc(it.id)}" ${it.status==="done"?"checked":""} aria-label="Done">`:`<span class="yp-dot"></span>`}<input class="yp-text" data-yp-text="${esc(it.id)}" value="${esc(it.text||"")}" aria-label="Edit">${goal?`<input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(it.id)}" value="${esc(it.due||"")}" aria-label="By when"><button type="button" class="yp-owner ${esc(it.owner||"Both")}" data-yp-owner="${esc(it.id)}">${esc(it.owner||"Both")}</button>`:""}<button type="button" class="yp-x" data-yp-del="${esc(it.id)}" aria-label="Delete">×</button></li>`).join("")}</ul>
+  return `<div class="yp-part"><h4>${label}</h4><ul class="yp-list ${goal?"tq-list":""}">${its.map(it=>goal?ypGoalLi(it):`<li><span class="yp-dot"></span><input class="yp-text" data-yp-text="${esc(it.id)}" value="${esc(it.text||"")}" aria-label="Edit"><button type="button" class="yp-x" data-yp-del="${esc(it.id)}" aria-label="Delete">×</button></li>`).join("")}</ul>
     <form class="yp-add" data-yp-add="${part}" data-yp-area="${a.k}"><input placeholder="Add…" aria-label="Add to ${esc(label)}, ${esc(a.n)}"><button class="btn soft" type="submit">Add</button></form>
     ${ideas.length?`<details class="yp-more"><summary>Need ideas?</summary><div class="yp-ideas">${ideas.map(t=>`<button type="button" class="chip" data-yp-idea="${part}" data-yp-area="${a.k}" data-yp-t="${esc(t)}">+ ${esc(t)}</button>`).join("")}</div></details>`:""}</div>`;
 }
@@ -2484,24 +2489,26 @@ const YP_MN=["January","February","March","April","May","June","July","August","
 const ypPer=it=>{ const d=String(it.due||""); if(!/^\d{4}-\d\d$/.test(d)) return ""; return it.q?`${d.slice(0,4)}-Q${Math.ceil(+d.slice(5)/3)}`:d; };
 function ypPerOpts(sel){ const y=YP_YEAR; let o=`<option value="">No date yet</option>`; for(let q=1;q<=4;q++){ o+=`<optgroup label="Q${q}"><option value="${y}-Q${q}" ${sel===`${y}-Q${q}`?"selected":""}>Q${q} (by end of ${YP_MN[q*3-1]})</option>`; for(let m=q*3-2;m<=q*3;m++){ const v=`${y}-${pad(m)}`; o+=`<option value="${v}" ${sel===v?"selected":""}>${YP_MN[m-1]}</option>`; } o+=`</optgroup>`; } return o; }
 function ypPerToPatch(v){ if(!v) return {due:"",q:false}; const m=v.match(/^(\d{4})-Q(\d)$/); return m?{due:`${m[1]}-${pad(+m[2]*3)}`,q:true}:{due:v,q:false}; }
+function ypGoalTag(g){ const p=ypPer(g); return `<label class="tq-tag ${g.q?"q":""} ${p?"":"none"}"><span>${p?(g.q?"By end of Q"+p.slice(-1):YP_MN[+String(g.due).slice(5)-1].slice(0,3)+(String(g.due).slice(0,4)!==String(YP_YEAR)?" "+String(g.due).slice(0,4):"")):"+ When?"}</span><select data-yp-per="${esc(g.id)}" aria-label="When">${ypPerOpts(p)}</select></label>`; }
+function ypGoalLi(g){ return `<li class="tq-li ${g.status==="done"?"done":""}"><input type="checkbox" class="yp-chk" data-yp-done="${esc(g.id)}" ${g.status==="done"?"checked":""} aria-label="Done"><div class="tq-main"><textarea class="yp-text tq-ta" rows="1" data-yp-text="${esc(g.id)}" aria-label="Edit goal">${esc(g.text||"")}</textarea><div class="tq-meta">${ypGoalTag(g)}<button type="button" class="yp-owner ${esc(g.owner||"Both")}" data-yp-owner="${esc(g.id)}">${esc(g.owner||"Both")}</button></div></div><button type="button" class="yp-x" data-yp-del="${esc(g.id)}" aria-label="Delete">×</button></li>`; }
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.matches&&e.target.matches("textarea.tq-ta")){ e.preventDefault(); e.target.blur(); } });
 function ypTargets(goals){
   const y=String(YP_YEAR), mine=goals.filter(g=>String(g.due||"").startsWith(y)), undated=goals.filter(g=>!String(g.due||"").startsWith(y)), nowM=String(THIS_MONTH);
-  const tag=g=>{ const p=ypPer(g); return `<label class="tq-tag ${g.q?"q":""}"><span>${g.q?"By end of Q"+p.slice(-1):YP_MN[+String(g.due).slice(5)-1]?.slice(0,3)||"No date"}</span><select data-yp-per="${esc(g.id)}" aria-label="Change when">${ypPerOpts(p)}</select></label>`; };
-  const li=g=>`<li class="tq-li ${g.status==="done"?"done":""}"><input type="checkbox" class="yp-chk" data-yp-done="${esc(g.id)}" ${g.status==="done"?"checked":""} aria-label="Done"><div class="tq-main"><input class="yp-text" data-yp-text="${esc(g.id)}" value="${esc(g.text||"")}" title="${esc(g.text||"")}" aria-label="Edit goal"><div class="tq-meta">${tag(g)}<button type="button" class="yp-owner ${esc(g.owner||"Both")}" data-yp-owner="${esc(g.id)}">${esc(g.owner||"Both")}</button></div></div><button type="button" class="yp-x" data-yp-del="${esc(g.id)}" aria-label="Delete">×</button></li>`;
+  const li=ypGoalLi;
   const ord=g=>(g.q?"0":"1")+String(g.due);
   const qs=[1,2,3,4].map(q=>{ const lo=`${y}-${pad(q*3-2)}`, hi=`${y}-${pad(q*3)}`, list=mine.filter(g=>g.due>=lo&&g.due<=hi).sort((a,b)=>ord(a).localeCompare(ord(b)));
     const done=list.filter(g=>g.status==="done").length;
     return `<div class="tq ${nowM>=lo&&nowM<=hi?"now":""}"><div class="tq-h"><b>Q${q}</b><span>${YP_MN[q*3-3].slice(0,3)} to ${YP_MN[q*3-1].slice(0,3)}</span>${list.length?`<em>${done}/${list.length}</em>`:""}</div>
       ${list.length?`<ul class="tq-list">${list.map(li).join("")}</ul>`:`<p class="tq-empty">Nothing set for Q${q} yet.</p>`}
       <button type="button" class="tq-add" data-tq-add="${y}-Q${q}">+ Add to Q${q}</button></div>`; }).join("");
-  const area=YP_AREAS.map(a=>`<option value="${a.k}">${esc(a.n)}</option>`).join("");
+  const area=YP_AREAS.map(a=>`<option value="${a.k}" ${S.tqArea===a.k?"selected":""}>${esc(a.n)}</option>`).join("");
   return `<div class="panel yp-targets" id="ypTargets"><div class="ph"><h2>${y} goals by quarter</h2><span>${mine.filter(g=>g.status==="done").length} of ${mine.length} done</span></div>
-    <form class="tq-form" data-tq-form><input placeholder="Add a goal, e.g. Buy a car" aria-label="Goal" maxlength="160" required><select aria-label="When" data-tq-when>${ypPerOpts(`${y}-Q1`)}</select><select aria-label="Life area">${area}</select><button class="btn" type="submit">Add</button></form>
+    <form class="tq-form" data-tq-form><input placeholder="Add a goal, e.g. Buy a car" aria-label="Goal" maxlength="160" required><select aria-label="When" data-tq-when>${ypPerOpts(S.tqWhen!=null?S.tqWhen:`${y}-Q1`)}</select><select aria-label="Life area">${area}</select><button class="btn" type="submit">Add</button></form>
     <div class="tq-grid">${qs}</div>
     ${undated.length?`<details class="tq-undated"><summary>${undated.length} goal${undated.length===1?"":"s"} without a ${y} date</summary><ul class="tq-list">${undated.map(li).join("")}</ul></details>`:""}</div>`;
 }
 document.addEventListener("submit",async e=>{ const f=e.target.closest("[data-tq-form]"); if(!f) return; e.preventDefault(); e.stopImmediatePropagation();
-  const t=f.querySelector("input").value.trim(), [w,a]=f.querySelectorAll("select"); if(!t) return;
+  const t=f.querySelector("input").value.trim(), [w,a]=f.querySelectorAll("select"); if(!t) return; S.tqArea=a.value; S.tqWhen=w.value;
   if(await ypAdd("goal",{text:t.slice(0,160),area:a.value,...ypPerToPatch(w.value)})){ f.querySelector("input").value=""; toast("Goal added"); } },true);
 document.addEventListener("change",e=>{ const p=e.target.closest("[data-yp-per]"); if(p) ypSet(p.dataset.ypPer,ypPerToPatch(p.value)); });
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-tq-add]"); if(!b) return; const f=document.querySelector("[data-tq-form]"); if(!f) return; f.querySelector("[data-tq-when]").value=b.dataset.tqAdd; const i=f.querySelector("input"); f.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>i.focus(),250); });
@@ -2509,7 +2516,7 @@ function renderYearPlan(){
   const w=$("ypWrap"); if(!w) return;
   if(S.vbDrag) return;
   const ae=document.activeElement; let keep=null;
-  if(ae&&ae.closest&&ae.closest("#ypWrap")&&ae.matches("input")){ const f=ae.closest("form"); keep={sel:ae.dataset.ypText?`[data-yp-text="${ae.dataset.ypText}"]`:ae.dataset.ypId?`[data-yp-id="${ae.dataset.ypId}"][data-yp-field="${ae.dataset.ypField}"]`:ae.dataset.ypPlan?`[data-yp-plan="${ae.dataset.ypPlan}"]`:f?`form[data-yp-add="${f.dataset.ypAdd}"]${f.dataset.ypArea?`[data-yp-area="${f.dataset.ypArea}"]`:""} input${ae.type==="date"?"[type=date]":":not([type=date])"}`:null,v:ae.value}; }
+  if(ae&&ae.closest&&ae.closest("#ypWrap")&&ae.matches("input,textarea")){ const f=ae.closest("form"); keep={sel:ae.dataset.ypText?`[data-yp-text="${ae.dataset.ypText}"]`:ae.dataset.ypId?`[data-yp-id="${ae.dataset.ypId}"][data-yp-field="${ae.dataset.ypField}"]`:ae.dataset.ypPlan?`[data-yp-plan="${ae.dataset.ypPlan}"]`:f?`form[data-yp-add="${f.dataset.ypAdd}"]${f.dataset.ypArea?`[data-yp-area="${f.dataset.ypArea}"]`:""} input${ae.type==="date"?"[type=date]":":not([type=date])"}`:null,v:ae.value}; }
   if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".vb-item [contenteditable]")) return;
   const openIdeas=new Set([...w.querySelectorAll("details.yp-more[open]")].map(d=>d.querySelector("[data-yp-idea]")?.dataset.ypIdea+"|"+d.querySelector("[data-yp-idea]")?.dataset.ypArea));
   const all=(S.planItems||[]).filter(x=>x.year===YP_YEAR);
@@ -2637,7 +2644,7 @@ async function vbDownload(){
   const a=document.createElement("a"); a.download=`vision-board-${YP_YEAR}.png`; a.href=c.toDataURL("image/png"); a.click();
 }
 
-function ypLi(it){ return `<li class="${it.status==="done"?"done":""}"><input type="checkbox" class="yp-chk" data-yp-done="${esc(it.id)}" ${it.status==="done"?"checked":""} aria-label="Done"><input class="yp-text" data-yp-text="${esc(it.id)}" value="${esc(it.text||"")}" aria-label="Edit goal"><input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(it.id)}" value="${esc(it.due||"")}" aria-label="By when"><button type="button" class="yp-owner ${esc(it.owner||"Both")}" data-yp-owner="${esc(it.id)}" title="Tap to change who owns this">${esc(it.owner||"Both")}</button><button type="button" class="yp-x" data-yp-del="${esc(it.id)}" aria-label="Delete">×</button></li>`; }
+function ypLi(it){ return ypGoalLi(it); return `<li class="${it.status==="done"?"done":""}"><input type="checkbox" class="yp-chk" data-yp-done="${esc(it.id)}" ${it.status==="done"?"checked":""} aria-label="Done"><input class="yp-text" data-yp-text="${esc(it.id)}" value="${esc(it.text||"")}" aria-label="Edit goal"><input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(it.id)}" value="${esc(it.due||"")}" aria-label="By when"><button type="button" class="yp-owner ${esc(it.owner||"Both")}" data-yp-owner="${esc(it.id)}" title="Tap to change who owns this">${esc(it.owner||"Both")}</button><button type="button" class="yp-x" data-yp-del="${esc(it.id)}" aria-label="Delete">×</button></li>`; }
 document.addEventListener("submit",async e=>{ const f=e.target.closest("[data-yp-add]"); if(!f) return; e.preventDefault(); const sec=f.dataset.ypAdd, ins=f.querySelectorAll("input");
   if(sec==="cal"){ const d=ins[0].value, t=ins[1].value.trim(); if(!d||!t){ toast("Add a date and what's happening."); return; } if(await ypAdd("cal",{date:d,text:t.slice(0,120)})){ ins[1].value=""; } return; }
   const t=ins[0].value.trim(); if(!t) return; if(await ypAdd(sec,{text:t.slice(0,160),...(f.dataset.ypArea?{area:f.dataset.ypArea}:{})})) ins[0].value=""; });
