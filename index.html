@@ -647,6 +647,8 @@ body.modal-open{overflow:hidden}
 .oneoff-tog[aria-pressed=true]{border-color:#E2A23B;background:#FFF8EA}.oneoff-tog[aria-pressed=true] .sw{background:#C9CFDD}.oneoff-tog[aria-pressed=true] .sw i{left:2px}
 @media (max-width:600px){.cm-box{padding:18px 14px;border-radius:16px}.cmodal{padding:10px;align-items:end}.det-row{grid-template-columns:52px minmax(0,1fr) auto}.det-row .oo{grid-column:2;justify-self:start;grid-row:2}.det-row b{grid-row:1/span 2;grid-column:3}.oneoff-tog{max-width:100%}}
 .det-row .oo:not(.on){opacity:0}.det-row:hover .oo,.det-row .oo:focus{opacity:1}@media (hover:none){.det-row .oo:not(.on){opacity:.6}}
+.bin i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.bin i{line-height:0}
+.binsl .bin>i{display:flex!important;align-items:center!important;justify-content:center!important;width:32px!important;height:32px!important;padding:0!important;margin:0!important}.binsl .bin>i svg{display:block;margin:0}
 </style>
 </head>
 <body>
@@ -917,14 +919,14 @@ body.modal-open{overflow:hidden}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261231j";
+(function(){ const BUILD="20261231k";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261231j"></script>
-<script src="config.js?v=20261231j"></script>
-<script src="connect.js?v=20261231j"></script>
+<script src="supabase.js?v=20261231k"></script>
+<script src="config.js?v=20261231k"></script>
+<script src="connect.js?v=20261231k"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -1438,7 +1440,8 @@ function renderBudgetInsights(k){
     const need=sum(rows.filter(r=>r.kind==="need"),r=>r.s); if(Sp) out.push({c:"b",i:"i",t:`<b>Needs ${pct(need/Sp)}, wants ${pct(1-need/Sp)}</b> of what you spent in ${yr}, using each category's Need/Want tag.`});
   }
   $("bInsSub").textContent=lbl;
-  $("bIns").innerHTML=out.length?out.map(o=>`<div class="bin"><i class="${o.c}">${o.i}</i><div>${o.t}</div></div>`).join(""):`<p class="note">Everything is within budget for ${lbl}.</p>`;
+  const BIC={"!":'<path d="M12 7v6"/><circle cx="12" cy="17" r=".6"/>',"✓":'<path d="M6 12.5l4 4 8-9"/>',"★":'<path d="M12 5l2.1 4.3 4.7.7-3.4 3.3.8 4.7L12 15.8 7.8 18l.8-4.7-3.4-3.3 4.7-.7z"/>',"i":'<path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6"/>',"↑":'<path d="M12 18V6M7 11l5-5 5 5"/>',"↓":'<path d="M12 6v12M7 13l5 5 5-5"/>'};
+  $("bIns").innerHTML=out.length?out.map(o=>`<div class="bin"><i class="${o.c}"><svg viewBox="0 0 24 24">${BIC[o.i]||BIC.i}</svg></i><div>${o.t}</div></div>`).join(""):`<p class="note">Everything is within budget for ${lbl}.</p>`;
 }
 $("bRows").addEventListener("focusout",()=>setTimeout(()=>{ if(S.pendingBudget&&!$("bRows").contains(document.activeElement)) renderBudget(); },0));
 async function ensureBudgetDocs(){ if(S.budgets.length) return true; for(const c of expCats()){ if(!(await write(db=>db.doc("budgets/"+c.id).set({category:c.name,amount:0,kind:c.kind,order:c.order})))) return false; } return true; }
