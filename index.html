@@ -649,6 +649,12 @@ body.modal-open{overflow:hidden}
 .det-row .oo:not(.on){opacity:0}.det-row:hover .oo,.det-row .oo:focus{opacity:1}@media (hover:none){.det-row .oo:not(.on){opacity:.6}}
 .bin i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.bin i{line-height:0}
 .binsl .bin>i{display:flex!important;align-items:center!important;justify-content:center!important;width:32px!important;height:32px!important;padding:0!important;margin:0!important}.binsl .bin>i svg{display:block;margin:0}
+.yp-drv{margin-top:14px}.drv-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}.drv-h{font-size:.82rem;color:var(--muted);font-weight:700;margin:4px 0 8px}.drv-h:not(:first-child){margin-top:18px}
+.drv-bar{display:grid;grid-template-columns:minmax(90px,140px) 1fr 84px;gap:10px;align-items:center;font-size:.86rem;margin:7px 0}.drv-bar b{text-align:right}
+.drv-bar .dv{position:relative;height:10px;background:var(--sunk);border-radius:99px}.drv-bar .dv:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.drv-bar .dv i{position:absolute;top:0;bottom:0;border-radius:99px}.drv-bar .dv i.p{left:50%;background:#1E8E5A}.drv-bar .dv i.n{right:50%;background:#C0392B}
+.yp-drv .yp-row small{display:block;color:var(--muted);font-size:.76rem}
+@media (max-width:900px){.drv-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -919,14 +925,14 @@ body.modal-open{overflow:hidden}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261231m";
+(function(){ const BUILD="20261231n";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261231m"></script>
-<script src="config.js?v=20261231m"></script>
-<script src="connect.js?v=20261231m"></script>
+<script src="supabase.js?v=20261231n"></script>
+<script src="config.js?v=20261231n"></script>
+<script src="connect.js?v=20261231n"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -2343,7 +2349,31 @@ function ypRecap(){
       ${top.map(([c,v])=>`<div class="yp-bar" data-catyr="${esc(c)}" data-yr="${yr}" role="button"><span>${esc(c)}</span><div><i style="width:${(v/mx*100).toFixed(1)}%;background:${catColor(c)}"></i></div><b>${pesoK(v)}</b></div>`).join("")||`<p class="note">No entries yet.</p>`}</div>
     <div class="panel"><div class="ph"><h2>${yr} trips</h2><span>from Travel entries</span></div>
       ${tripList.map(([n,v])=>`<div class="yp-row" data-trip="${esc(n)}" data-yr="${yr}" role="button"><span>${esc(n)}</span><b>${peso(v)}</b></div>`).join("")||`<p class="note">No trips logged.</p>`}</div>
-  </div>`;
+  </div>${ypDrivers(s0,s1,yr,pv)}`;
+}
+function ypDrivers(s0,s1,yr,pv){
+  if(!s0||!s1||!s0.balances||!s1.balances) return "";
+  const AC=Object.fromEntries(S.accounts.map(a=>[a.id,a])), sg=a=>a&&a.kind==="liability"?-1:1;
+  const ids=[...new Set([...Object.keys(s0.balances),...Object.keys(s1.balances)])];
+  const mv=ids.map(id=>{ const a=AC[id]||{name:id,group:"Other"}, f=(Number(s0.balances[id])||0)*sg(a), t=(Number(s1.balances[id])||0)*sg(a); return {id,name:a.name,group:a.group||"Other",f,t,d:t-f}; }).filter(x=>x.d);
+  const net=(Number(s1.net)||0)-(Number(s0.net)||0); if(!net) return "";
+  const mix=[...new Set([...Object.keys(s0.mix||{}),...Object.keys(s1.mix||{})])].map(k=>({k,d:(Number((s1.mix||{})[k])||0)-(Number((s0.mix||{})[k])||0),f:Number((s0.mix||{})[k])||0,t:Number((s1.mix||{})[k])||0})).filter(x=>x.d).sort((a,b)=>b.d-a.d);
+  const grp={}; mv.forEach(x=>{ (grp[x.group]=grp[x.group]||{g:x.group,d:0,f:0,t:0}); grp[x.group].d+=x.d; grp[x.group].f+=x.f; grp[x.group].t+=x.t; });
+  const groups=Object.values(grp).filter(g=>Math.abs(g.d)>=1000).sort((a,b)=>b.d-a.d);
+  const mxd=Math.max(1,...mix.map(x=>Math.abs(x.d))), mxg=Math.max(1,...groups.map(x=>Math.abs(x.d)));
+  const up=mix.filter(x=>x.d>0), dn=mix.filter(x=>x.d<0), top=up[0], ins=[];
+  const sgn=v=>`${v>=0?"+":"−"}${pesoK(Math.abs(v))}`;
+  if(top) ins.push(`<b>${esc(top.k)} drove most of it:</b> ${sgn(top.d)} of the ${sgn(net)} net worth gain, ${pct(top.d/net)} of the total.${top.f>0?` It went from ${pesoK(top.f)} to ${pesoK(top.t)} (${top.t/top.f>=2?(top.t/top.f).toFixed(1)+"x":"+"+pct(top.t/top.f-1)}).`:""}`);
+  const biz=mix.find(x=>x.k==="Business"); if(biz&&biz.d){ const r=net-biz.d, base=(Number(s0.net)||0)-biz.f; ins.push(`<b>Without the business, net worth grew ${sgn(r)}</b>${base>0?` (${r>=0?"+":""}${pct(r/base)})`:""}. That's the part from saving and investing.`); }
+  const inv=mix.find(x=>x.k==="Investments"); if(inv){ const gi=groups.filter(g=>mv.some(m=>m.group===g.g&&["Stocks","Crypto","Funds","UITF","Bonds","Investments","Time Deposit"].some(z=>String(g.g).includes(z)))); ins.push(`<b>Investments ${inv.d>=0?"added":"lost"} ${sgn(inv.d)}</b>${gi.length?`: ${gi.map(g=>`${esc(g.g)} ${sgn(g.d)}`).join(", ")}`:""}.`); }
+  const cash=mix.find(x=>x.k==="Cash"); if(cash&&cash.d<0&&inv&&inv.d>0) ins.push(`<b>Cash went down ${pesoK(-cash.d)}</b> while investments went up, so part of the investment gain is money you moved in, not market returns alone.`);
+  const bigDn=[...mv].sort((a,b)=>a.d-b.d)[0]; if(bigDn&&bigDn.d<0) ins.push(`<b>Biggest drop: ${esc(bigDn.name)}</b>, ${pesoK(bigDn.f)} to ${pesoK(bigDn.t)} (${sgn(bigDn.d)}).`);
+  const newA=mv.filter(x=>!x.f&&x.t>0).sort((a,b)=>b.t-a.t); if(newA.length) ins.push(`<b>New on the books:</b> ${newA.slice(0,3).map(x=>`${esc(x.name)} ${pesoK(x.t)}`).join(", ")}.`);
+  const movers=[...mv].sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,10);
+  return `<div class="panel yp-drv"><div class="ph"><h2>What drove ${yr}'s net worth</h2><span>Dec ${pv} to ${mLabel(s1.month,true)} ${s1.month.slice(0,4)} · ${sgn(net)}</span></div>
+    <div class="drv-grid"><div><div class="binsl">${ins.map(t=>`<div class="bin"><i class="b"><svg viewBox="0 0 24 24"><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6"/></svg></i><div>${t}</div></div>`).join("")}</div></div>
+    <div><h3 class="drv-h">By type</h3>${mix.map(x=>`<div class="drv-bar"><span>${esc(x.k)}</span><div class="dv"><i class="${x.d<0?"n":"p"}" style="width:${Math.abs(x.d)/mxd*50}%"></i></div><b class="${x.d<0?"neg":"pos"}">${sgn(x.d)}</b></div>`).join("")}
+    <h3 class="drv-h">Biggest movers</h3>${movers.map(x=>`<div class="yp-row"><span>${esc(x.name)}<small>${pesoK(x.f)} → ${pesoK(x.t)}</small></span><b class="${x.d<0?"neg":"pos"}">${sgn(x.d)}</b></div>`).join("")}</div></div></div>`;
 }
 function ypList(sec,opts={}){
   const items=ypItems(sec);
