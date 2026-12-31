@@ -422,6 +422,32 @@ img{max-width:100%}
 .micfab.on{background:#E5484D;color:#fff;animation:micp 1.2s ease-in-out infinite}
 @keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.5)}50%{box-shadow:0 0 0 12px rgba(229,72,77,0)}}
 html:not(.authed) .micfab{display:none}
+section[data-tab="yearplan"],#ypWrap,#ypWrap>*,.yp-grid2>*,.yp-grid3>*,.yp-two>*{min-width:0}
+.yp-add-cal{flex-wrap:wrap}.yp-add-cal input[type=date]{flex:1 1 140px}
+.yp-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,#1A2B8F,#2F55E4);color:#fff;border-radius:var(--r);padding:24px 24px 22px;margin-bottom:8px;box-shadow:var(--shadow)}
+.yp-hero h2{font-family:var(--serif,inherit);font-size:clamp(1.5rem,4.5vw,2.1rem);margin:2px 0 6px;color:#fff}.yp-hero p{margin:0;max-width:540px;opacity:.88;font-size:.92rem}
+.yp-eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.yp-hero-stats{display:flex;gap:18px}.yp-hero-stats div{text-align:center}.yp-hero-stats b{display:block;font-size:1.6rem}.yp-hero-stats span{font-size:.72rem;opacity:.8;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.yp-h{margin:26px 2px 12px;font-size:1.02rem;font-weight:800;color:var(--ink)}
+.yp-kpis{margin-bottom:14px}.yp-two,.yp-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}.yp-grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.yp-bar{display:grid;grid-template-columns:minmax(90px,140px) 1fr auto;gap:10px;align-items:center;font-size:.86rem;margin:7px 0}.yp-bar>div{background:var(--line);border-radius:99px;height:9px;overflow:hidden}.yp-bar i{display:block;height:100%;border-radius:99px}.yp-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yp-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}.yp-row:last-child{border:0}
+.yp-ic{margin-right:8px}.yp-card .ph{margin-bottom:8px}
+.yp-list{list-style:none;margin:0 0 8px;padding:0}.yp-list li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}.yp-list li:last-child{border-bottom:0}
+.yp-list li.done .yp-text{text-decoration:line-through;color:var(--muted)}
+.yp-text{flex:1;min-width:0;border:1px solid transparent;background:transparent;font:inherit;font-size:.9rem;padding:6px 8px;border-radius:8px;color:var(--ink)}.yp-text:hover{border-color:var(--line)}.yp-text:focus{border-color:var(--royal);background:var(--surface);outline:0}
+.yp-mini-in{width:118px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:.8rem;padding:5px 7px;border-radius:8px;color:var(--ink)}.yp-mini-in.num{text-align:right}
+.yp-chk{width:18px;height:18px;accent-color:var(--royal);flex:none}
+.yp-owner{flex:none;border:0;border-radius:99px;padding:4px 9px;font-size:.72rem;font-weight:800;cursor:pointer;background:var(--royal-soft);color:var(--royal)}.yp-owner.Bryle{background:#E6EEFF;color:#2F55E4}.yp-owner.Tintin{background:#FDE8F1;color:#C0397A}
+.yp-x{flex:none;border:0;background:transparent;color:var(--faint);font-size:1.1rem;cursor:pointer;padding:2px 6px;border-radius:6px}.yp-x:hover{color:var(--bad,#C0392B);background:var(--line)}
+.yp-add{display:flex;gap:8px;margin:6px 0 4px}.yp-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:.88rem;background:var(--surface);color:var(--ink)}.yp-add-cal input[type=date]{flex:0 0 150px}
+.yp-ideas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.yp-ideas span{font-size:.74rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-right:2px}.yp-ideas .chip{font-size:.76rem;padding:5px 10px;border-style:dashed;color:var(--muted)}.yp-ideas .chip:hover{border-style:solid;color:var(--royal);border-color:var(--royal)}
+.yp-meter{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0 8px}.yp-meter i{display:block;height:100%;background:var(--royal);border-radius:99px}.yp-meter i.over{background:var(--warn)}
+.yp-tbl{width:100%;border-collapse:collapse;margin:8px 0}.yp-tbl th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 4px;border-bottom:1px solid var(--line)}.yp-tbl td{padding:4px;border-bottom:1px solid var(--line)}.yp-tbl .num{text-align:right}.yp-tbl .yp-mini-in{width:100%;max-width:140px}
+.yp-cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}.yp-mo{border:1px solid var(--line);border-radius:12px;padding:10px;min-height:86px;background:var(--surface)}.yp-mo.now{border-color:var(--royal)}.yp-mo-h{font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--royal);margin-bottom:4px}
+.yp-ev{display:flex;align-items:center;gap:4px;font-size:.82rem}.yp-ev b{flex:none;min-width:18px;color:var(--muted);font-size:.76rem}.yp-ev .yp-text{font-size:.82rem;padding:3px 5px}
+.yp-targets{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}.yp-targets label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted)}.yp-targets .yp-mini-in{width:180px;font-size:.95rem;padding:8px 10px}
+@media (max-width:700px){.yp-list li{flex-wrap:wrap}.yp-list li .yp-text{flex:1 1 60%}.yp-mini-in{width:104px}}
 html:not(.authed) .fab{display:none}
 .auth{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:var(--rail);background-image:radial-gradient(120% 70% at 0% 0%,rgba(61,99,255,.6),transparent 60%),radial-gradient(80% 50% at 100% 100%,rgba(226,162,59,.22),transparent 70%)}
 .auth-card{width:min(400px,100%);background:var(--surface);border-radius:22px;padding:28px 24px;display:grid;gap:14px;box-shadow:0 30px 80px -24px rgba(0,0,0,.55)}
@@ -447,6 +473,7 @@ html:not(.authed) .fab{display:none}
       <button role="tab" data-go="activity"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</button>
       <button role="tab" data-go="patterns"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Patterns</button>
       <button role="tab" data-go="budget"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/></svg>Budget &amp; Recurring</button>
+      <button role="tab" data-go="yearplan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3"/></svg>2027 Plan</button>
       <button role="tab" data-go="goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg>Goals</button>
       <button role="tab" data-go="networth"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>Net Worth</button>
       <button role="tab" data-go="whatif"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>What If</button>
@@ -581,6 +608,8 @@ html:not(.authed) .fab{display:none}
       </div>
     </section>
 
+    <section data-tab="yearplan"><div id="ypWrap"></div></section>
+
     <!-- NET WORTH -->
     <section data-tab="networth">
       <div class="nwbar">
@@ -698,14 +727,14 @@ html:not(.authed) .fab{display:none}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261230a";
+(function(){ const BUILD="20261231a";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261230a"></script>
-<script src="config.js?v=20261230a"></script>
-<script src="connect.js?v=20261230a"></script>
+<script src="supabase.js?v=20261231a"></script>
+<script src="config.js?v=20261231a"></script>
+<script src="connect.js?v=20261231a"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -722,7 +751,7 @@ const WHO = ["Joint","Bryle","Tintin"];
 const NICK = w => w==="Gab"?"Bryle":w==="Steph"?"Tintin":(w||"Joint");
 const PALETTE = ["#2F55E4","#E2A23B","#0E9C88","#C23F8B","#7B5CF0","#E2604F","#3BA7E0","#8DA22F","#D4802C","#5B6B95","#B05AD6","#2E8F5E","#CF4E7C","#6E8CFF","#A67C52","#4FB3A3","#9AA3BF"];
 const GOAL_PRESETS = [{n:"Wedding",t:1500000,m:12},{n:"Emergency fund",t:0,m:12,emer:true},{n:"Honeymoon",t:300000,m:14},{n:"House down payment",t:2000000,m:48},{n:"New car",t:1200000,m:30},{n:"First baby fund",t:500000,m:36}];
-const TITLES = {overview:["Home","How the household is doing this month."],activity:["Activity","Every peso in and out, searchable."],budget:["Budget & Recurring","Plan the month, automate what repeats."],patterns:["Patterns","How you two actually spend, read from every entry."],loans:["Loans","Amortization with every cost, editable month by month."],goals:["Goals","What you're saving for, together."],networth:["Net Worth","Everything you own, minus everything you owe."],whatif:["What If","Play with the numbers and see where they lead."]};
+const TITLES = {overview:["Home","How the household is doing this month."],activity:["Activity","Every peso in and out, searchable."],budget:["Budget & Recurring","Plan the month, automate what repeats."],patterns:["Patterns","How you two actually spend, read from every entry."],loans:["Loans","Amortization with every cost, editable month by month."],goals:["Goals","What you're saving for, together."],networth:["Net Worth","Everything you own, minus everything you owe."],whatif:["What If","Play with the numbers and see where they lead."],yearplan:["2027 Plan","Our 2026 recap and 2027 plan, written together."]};
 
 /* ================= helpers ================= */
 const $ = id => document.getElementById(id);
@@ -787,7 +816,7 @@ function setTab(t){
   document.querySelectorAll("section[data-tab]").forEach(s=>s.hidden=s.dataset.tab!==t);
   document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.go===t));
   $("pageTitle").textContent=TITLES[t][0]; $("pageSub").textContent=TITLES[t][1];
-  $("monthBox").hidden = ["whatif","goals","networth","patterns","loans"].includes(t);
+  $("monthBox").hidden = ["whatif","goals","networth","patterns","loans","yearplan"].includes(t);
   try{ history.replaceState(null,"","#"+t); }catch(e){}
   try{ localStorage.setItem("ledger-tab",t); }catch(e){}
   render();
@@ -800,7 +829,7 @@ $("todayM").onclick=()=>{S.month=THIS_MONTH;S.selDay=null;render()};
 
 function render(){
   $("mLabel").textContent=mLabel(S.month); $("todayM").hidden = S.month===THIS_MONTH;
-  ({overview:renderHome,activity:renderActivity,budget:renderBudget,goals:renderGoals,networth:renderNW,whatif:renderWhatIf,patterns:renderPatterns,loans:renderLoans})[S.tab]();
+  ({overview:renderHome,activity:renderActivity,budget:renderBudget,goals:renderGoals,networth:renderNW,whatif:renderWhatIf,patterns:renderPatterns,loans:renderLoans,yearplan:renderYearPlan})[S.tab]();
 }
 
 /* ================= charts ================= */
@@ -1990,6 +2019,147 @@ function mergeTx(){
 const histEntries=id=>(S.histDocs.find(d=>d.id===id)?.entries||[]);
 const stripTx=t=>{ const o={...t}; delete o.id; delete o._hist; return o; };
 
+
+/* ================= YEAR PLAN (2026 recap + 2027 plan, written together) ================= */
+const YP_YEAR=2027, YP_PREV=2026;
+const YP_AREAS=[
+  {k:"money",n:"Money",i:"₱",ideas:["Grow net worth (without the business) by a set amount","Build a cash buffer of 6 months' spending","Cap any single risky investment at 5%","Invest bonuses on payday","Keep credit cards paid in full every month"]},
+  {k:"wedding",n:"Wedding",i:"💍",ideas:["Set the total wedding budget","Book the remaining suppliers","Fund the wedding monthly, no forced selling","Final payments done a month early"]},
+  {k:"home",n:"Home",i:"🏠",ideas:["Shortlist 3 homes","Decide on a home by a set month","Save the down payment and closing costs","Get bank loan pre-approval first"]},
+  {k:"car",n:"Car",i:"🚗",ideas:["Choose our next car","Sell the current car at a good price","Set a monthly car cost cap"]},
+  {k:"travel",n:"Travel",i:"✈️",ideas:["Big trip within budget","Honeymoon","One family trip"]},
+  {k:"career",n:"Career",i:"💼",ideas:["Hit this year's work targets","Plan the next career move","Learn a new skill for work"]},
+  {k:"business",n:"Business",i:"🍵",ideas:["Track sales and profit monthly","Value the business from actual results","Launch a new product line"]},
+  {k:"health",n:"Health",i:"💪",ideas:["Annual check-up for both of us","Exercise together 3 times a week","A sport we play every week"]},
+  {k:"us",n:"Us & family",i:"❤️",ideas:["Monthly money date together","Weekly date night","Regular time with both families"]},
+  {k:"growth",n:"Personal growth",i:"📚",ideas:["Read 12 books","Learn a new skill each","Take a course or certification"]},
+  {k:"giving",n:"Giving",i:"🎁",ideas:["Set a yearly giving budget","Support our families"]}
+];
+const YP_LEARN={
+  win:{n:"Highlights of the year",hint:"What we're proud of",ideas:["Our biggest milestone","A money win","Best trip or memory","A career win","A business win"]},
+  worked:{n:"What worked",hint:"Keep doing",ideas:["A habit that paid off","An investment that worked","A spending choice we're glad about"]},
+  didnt:{n:"What didn't work",hint:"Be honest",ideas:["An investment that went wrong","Money tied up with other people","Spending that crept up","Something we kept putting off"]},
+  change:{n:"What we'll do differently",hint:"Rules we'll follow",ideas:["Cap any single investment","Agree together before lending money","Keep months of spending in cash","Check spending twice a month","Value our assets conservatively"]}
+};
+const YP_CAL_IDEAS=[[`${YP_YEAR}-03-31`,"Q1 review"],[`${YP_YEAR}-06-30`,"Mid-year review"],[`${YP_YEAR}-09-30`,"Q3 review"],[`${YP_YEAR}-12-31`,"Year recap and next year's plan"]];
+const YP_BUY_IDEAS=[["Wedding",""],["Home down payment and closing costs",""],["Car",""],["Big trip",""],["Honeymoon",""],["Rent for the year",""]];
+const YP_CHECK_IDEAS=["Month-end net worth update together","Mid-month spending check (15th)","Quarterly goals review","Move bonuses to investments on payday","Review big-spend budgets vs actual monthly"];
+const ypMe=()=>{ const em=($("acctEmail")||{}).textContent||""; return /angstephh/i.test(em)?"Tintin":"Bryle"; };
+const ypItems=sec=>(S.planItems||[]).filter(x=>x.year===YP_YEAR&&x.sec===sec).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+const ypOwners=["Both","Bryle","Tintin"];
+async function ypAdd(sec,body){ const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); const ok=await write(db=>db.doc("planItems/"+id).set({year:YP_YEAR,sec,owner:"Both",status:"todo",by:ypMe(),createdAt:Date.now(),...body})); return ok; }
+const ypSet=(id,patch)=>write(db=>db.doc("planItems/"+id).update({...patch,updatedAt:Date.now(),by:ypMe()}));
+const ypDel=id=>write(db=>db.doc("planItems/"+id).delete(),"Removed");
+
+function ypRecap(){
+  const yr=String(YP_PREV), pv=String(YP_PREV-1);
+  const s0=snapOf(pv+"-12"), s1=snapOf(yr+"-12")||[...S.snaps].filter(s=>s.month.startsWith(yr)).sort((a,b)=>a.month.localeCompare(b.month)).at(-1);
+  const bizIds=new Set(S.accounts.filter(a=>a.group==="Business").map(a=>a.id));
+  const biz=s=>{ if(!s||!s.balances) return 0; return Object.entries(s.balances).filter(([k])=>bizIds.has(k)).reduce((t,[,v])=>t+(Number(v)||0),0); };
+  const n0=s0?Number(s0.net)||0:null, n1=s1?Number(s1.net)||0:null;
+  const ex=S.txns.filter(t=>isExp(t)&&String(t.date||"").startsWith(yr)), exPrev=S.txns.filter(t=>isExp(t)&&String(t.date||"").startsWith(pv));
+  const last=ex.reduce((m,t)=>t.date>m?t.date:m,""), cut=last?pv+last.slice(4):pv+"-12-31";
+  const spend=sum(ex,t=>t.amount), spendPrev=sum(exPrev.filter(t=>t.date<=cut),t=>t.amount);
+  const cats={}; ex.forEach(t=>{ cats[t.category||"Other"]=(cats[t.category||"Other"]||0)+t.amount; });
+  const top=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6), mx=top.length?top[0][1]:1;
+  const trips={}; ex.filter(t=>t.category==="Travel").forEach(t=>{ const k=(t.note||"Trip").split(/[,(:-]/)[0].trim()||"Trip"; trips[k]=(trips[k]||0)+t.amount; });
+  const tripList=Object.entries(trips).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const d=n0!=null&&n1!=null?n1-n0:null, dx=n0!=null&&n1!=null?(n1-biz(s1))-(n0-biz(s0)):null;
+  return `<div class="kpis yp-kpis">
+    ${kpi(`Net worth, ${s1?mLabel(s1.month,true)+" "+s1.month.slice(0,4):"end of "+yr}`,n1!=null?pesoK(n1):"–",d!=null?`${d>=0?"+":"−"}${pesoK(Math.abs(d))} (${n0?((d/n0)*100).toFixed(0):"–"}%) vs Dec ${pv}`:"add December in Net Worth",d>=0?"pos":"")}
+    ${kpi("Without Kyoto House",n1!=null?pesoK(n1-biz(s1)):"–",dx!=null?`${dx>=0?"+":"−"}${pesoK(Math.abs(dx))} real growth`:"")}
+    ${kpi(`Spent in ${yr}`,pesoK(spend),last?`to ${mLabel(last.slice(0,7),true)} ${Number(last.slice(8))} · ${spendPrev?((spend/spendPrev-1)*100>=0?"+":"")+((spend/spendPrev-1)*100).toFixed(0)+"% vs "+pv:""}`:"")}
+    ${kpi("Travel",pesoK(cats.Travel||0),`${tripList.length} trip${tripList.length===1?"":"s"}`)}
+  </div>
+  <div class="yp-two">
+    <div class="panel"><div class="ph"><h2>Where ${yr}'s money went</h2><span>top categories</span></div>
+      ${top.map(([c,v])=>`<div class="yp-bar"><span>${esc(c)}</span><div><i style="width:${(v/mx*100).toFixed(1)}%;background:${catColor(c)}"></i></div><b>${pesoK(v)}</b></div>`).join("")||`<p class="note">No entries yet.</p>`}</div>
+    <div class="panel"><div class="ph"><h2>${yr} trips</h2><span>from Travel entries</span></div>
+      ${tripList.map(([n,v])=>`<div class="yp-row"><span>${esc(n)}</span><b>${peso(v)}</b></div>`).join("")||`<p class="note">No trips logged.</p>`}</div>
+  </div>`;
+}
+function ypList(sec,opts={}){
+  const items=ypItems(sec);
+  return `<ul class="yp-list">${items.map(it=>`<li class="${it.status==="done"?"done":""}">
+      ${opts.check?`<input type="checkbox" class="yp-chk" data-yp-done="${esc(it.id)}" ${it.status==="done"?"checked":""} aria-label="Done">`:""}
+      <input class="yp-text" data-yp-text="${esc(it.id)}" value="${esc(it.text||"")}" aria-label="Edit item">
+      ${opts.target?`<input class="yp-mini-in" data-yp-field="target" data-yp-id="${esc(it.id)}" value="${esc(it.target||"")}" placeholder="target" aria-label="Target">`:""}
+      ${opts.due?`<input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(it.id)}" value="${esc(it.due||"")}" aria-label="By when">`:""}
+      ${opts.owner?`<button type="button" class="yp-owner ${esc(it.owner||"Both")}" data-yp-owner="${esc(it.id)}" title="Tap to change who owns this">${esc(it.owner||"Both")}</button>`:""}
+      <button type="button" class="yp-x" data-yp-del="${esc(it.id)}" aria-label="Delete">×</button></li>`).join("")}</ul>
+    <form class="yp-add" data-yp-add="${sec}"${opts.area?` data-yp-area="${opts.area}"`:""}><input placeholder="${esc(opts.ph||"Add your own…")}" aria-label="Add to ${esc(opts.label||sec)}"><button class="btn soft" type="submit">Add</button></form>
+    ${(opts.ideas||[]).filter(t=>!items.some(i=>(i.text||"").toLowerCase()===t.toLowerCase())).length?`<div class="yp-ideas"><span>Ideas:</span>${opts.ideas.filter(t=>!items.some(i=>(i.text||"").toLowerCase()===t.toLowerCase())).map(t=>`<button type="button" class="chip" data-yp-idea="${sec}" data-yp-t="${esc(t)}">+ ${esc(t)}</button>`).join("")}</div>`:""}`;
+}
+function renderYearPlan(){
+  const w=$("ypWrap"); if(!w) return;
+  const ae=document.activeElement, keep=ae&&ae.closest&&ae.closest("#ypWrap")&&ae.matches("input")?{sel:ae.dataset.ypText?`[data-yp-text="${ae.dataset.ypText}"]`:ae.dataset.ypId?`[data-yp-id="${ae.dataset.ypId}"][data-yp-field="${ae.dataset.ypField}"]`:ae.closest("form")?`form[data-yp-add="${ae.closest("form").dataset.ypAdd}"]${ae.closest("form").dataset.ypArea?`[data-yp-area="${ae.closest("form").dataset.ypArea}"]`:""} input`:null,v:ae.value}:null;
+  const goals=ypItems("goal"), done=goals.filter(g=>g.status==="done").length;
+  const buys=ypItems("buy"), buyTot=sum(buys,b=>Number(b.amount)||0), cap=Math.max(0,avgSaving())*12;
+  const cal=ypItems("cal").sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  const t=S.plan||{}, base=Number(t.nwBase2027)||0, stretch=Number(t.nwStretch2027)||0;
+  const latest=[...S.snaps].sort((a,b)=>a.month.localeCompare(b.month)).at(-1), cur=latest?Number(latest.net)||0:0;
+  const months=Array.from({length:12},(_,i)=>`${YP_YEAR}-${String(i+1).padStart(2,"0")}`);
+  w.innerHTML=`
+  <div class="yp-hero"><div><div class="yp-eyebrow">Bryle &amp; Tintin</div><h2>${YP_PREV} recap, ${YP_YEAR} plan</h2><p>Write it together: add your own, tap an idea to use it, and edit anything in place. Changes show for both of you right away.</p></div>
+    <div class="yp-hero-stats"><div><b>${goals.length}</b><span>goals</span></div><div><b>${done}</b><span>done</span></div><div><b>${ypItems("win").length+ypItems("worked").length+ypItems("didnt").length+ypItems("change").length}</b><span>reflections</span></div></div></div>
+
+  <h3 class="yp-h">1 · ${YP_PREV} in numbers</h3>${ypRecap()}
+
+  <h3 class="yp-h">2 · Looking back on ${YP_PREV}</h3>
+  <div class="yp-grid2">${Object.entries(YP_LEARN).map(([k,v])=>`<div class="panel yp-card"><div class="ph"><h2>${v.n}</h2><span>${v.hint}</span></div>${ypList(k,{ideas:v.ideas,owner:false,label:v.n})}</div>`).join("")}</div>
+
+  <h3 class="yp-h">3 · ${YP_YEAR} goals, by area</h3>
+  <div class="yp-grid3">${YP_AREAS.map(a=>{ const its=goals.filter(g=>g.area===a.k); return `<div class="panel yp-card"><div class="ph"><h2><span class="yp-ic">${a.i}</span>${a.n}</h2><span>${its.filter(g=>g.status==="done").length}/${its.length} done</span></div>${ypList("goal",{area:a.k,check:true,due:true,owner:true,ideas:a.ideas,label:a.n,ph:"Add a "+a.n.toLowerCase()+" goal…"}).replace(/<ul class="yp-list">[\s\S]*?<\/ul>/,()=>`<ul class="yp-list">${its.map(it=>ypLi(it)).join("")}</ul>`)}</div>`; }).join("")}</div>
+
+  <h3 class="yp-h">4 · Big spends in ${YP_YEAR}</h3>
+  <div class="panel">
+    <div class="ph"><h2>${peso(buyTot)} planned</h2><span>${cap?`vs about ${pesoK(cap)} we can save in a year at our recent pace`:"add amounts to see the total"}</span></div>
+    ${cap?`<div class="yp-meter"><i style="width:${Math.min(100,buyTot/cap*100).toFixed(1)}%" class="${buyTot>cap?"over":""}"></i></div><p class="note">${buyTot>cap?`Over by ${peso(buyTot-cap)}. Something needs to move to ${YP_YEAR+1}, or be funded by selling investments.`:`${peso(cap-buyTot)} left for investing after these.`}</p>`:""}
+    <table class="yp-tbl"><thead><tr><th>What</th><th>When</th><th class="num">Amount</th><th>Who</th><th></th></tr></thead><tbody>
+      ${buys.map(b=>`<tr><td><input class="yp-text" data-yp-text="${esc(b.id)}" value="${esc(b.text||"")}" aria-label="Item"></td><td><input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(b.id)}" value="${esc(b.due||"")}" aria-label="Month"></td><td class="num"><input class="yp-mini-in num" inputmode="decimal" data-yp-field="amount" data-yp-id="${esc(b.id)}" value="${b.amount?Number(b.amount).toLocaleString("en-PH"):""}" placeholder="₱" aria-label="Amount"></td><td><button type="button" class="yp-owner ${esc(b.owner||"Both")}" data-yp-owner="${esc(b.id)}">${esc(b.owner||"Both")}</button></td><td><button type="button" class="yp-x" data-yp-del="${esc(b.id)}" aria-label="Delete">×</button></td></tr>`).join("")}
+    </tbody></table>
+    <form class="yp-add" data-yp-add="buy"><input placeholder="Add a big spend…" aria-label="Add a big spend"><button class="btn soft" type="submit">Add</button></form>
+    ${YP_BUY_IDEAS.filter(([n])=>!buys.some(b=>(b.text||"").toLowerCase()===n.toLowerCase())).length?`<div class="yp-ideas"><span>Ideas:</span>${YP_BUY_IDEAS.filter(([n])=>!buys.some(b=>(b.text||"").toLowerCase()===n.toLowerCase())).map(([n,m])=>`<button type="button" class="chip" data-yp-idea="buy" data-yp-t="${esc(n)}" ${m?` data-yp-due="${m}"`:""}>+ ${esc(n)}</button>`).join("")}</div>`:""}
+  </div>
+
+  <h3 class="yp-h">5 · ${YP_YEAR} calendar</h3>
+  <div class="panel">
+    <div class="yp-cal">${months.map(m=>{ const ev=cal.filter(c=>(c.date||"").startsWith(m)); return `<div class="yp-mo ${m.slice(0,7)===THIS_MONTH?"now":""}"><div class="yp-mo-h">${mLabel(m,true)}</div>${ev.map(c=>`<div class="yp-ev"><b>${Number(c.date.slice(8))||""}</b><input class="yp-text" data-yp-text="${esc(c.id)}" value="${esc(c.text||"")}" aria-label="Event"><button type="button" class="yp-x" data-yp-del="${esc(c.id)}" aria-label="Delete">×</button></div>`).join("")}</div>`; }).join("")}</div>
+    <form class="yp-add yp-add-cal" data-yp-add="cal"><input type="date" min="${YP_YEAR}-01-01" max="${YP_YEAR}-12-31" aria-label="Date" required><input placeholder="What's happening" aria-label="Event"><button class="btn soft" type="submit">Add</button></form>
+    ${YP_CAL_IDEAS.filter(([,n])=>!cal.some(c=>(c.text||"").toLowerCase()===n.toLowerCase())).length?`<div class="yp-ideas"><span>Ideas:</span>${YP_CAL_IDEAS.filter(([,n])=>!cal.some(c=>(c.text||"").toLowerCase()===n.toLowerCase())).map(([d,n])=>`<button type="button" class="chip" data-yp-idea="cal" data-yp-t="${esc(n)}" data-yp-date="${d}">+ ${esc(n)} · ${mLabel(d.slice(0,7),true)} ${Number(d.slice(8))}</button>`).join("")}</div>`:""}
+  </div>
+
+  <h3 class="yp-h">6 · Net worth target for Dec ${YP_YEAR}</h3>
+  <div class="panel">
+    <div class="yp-targets">
+      <label>Base target<input class="yp-mini-in num" inputmode="decimal" data-yp-plan="nwBase2027" value="${base?base.toLocaleString("en-PH"):""}" placeholder="e.g. 19,000,000"></label>
+      <label>Stretch target<input class="yp-mini-in num" inputmode="decimal" data-yp-plan="nwStretch2027" value="${stretch?stretch.toLocaleString("en-PH"):""}" placeholder="e.g. 20,600,000"></label>
+    </div>
+    ${base&&cur?`<div class="yp-meter"><i style="width:${Math.min(100,cur/base*100).toFixed(1)}%"></i></div><p class="note">Now ${pesoK(cur)} (${latest?mLabel(latest.month,true)+" "+latest.month.slice(0,4):""}). ${cur>=base?"Base target reached.":`${pesoK(base-cur)} to go${latest?`, about ${pesoK((base-cur)/Math.max(1,monthsBetween(latest.month,YP_YEAR+"-12")))} a month`:""}.`}</p>`:`<p class="note">Set a base target you're confident in and a stretch you'd celebrate. Progress follows your latest net worth.</p>`}
+  </div>
+
+  <h3 class="yp-h">7 · How we'll stay on track</h3>
+  <div class="panel yp-card">${ypList("check",{check:true,ideas:YP_CHECK_IDEAS,label:"check-ins",ph:"Add a habit or check-in…"})}</div>`;
+  if(keep&&keep.sel){ const el=w.querySelector(keep.sel); if(el){ el.focus({preventScroll:true}); if(el.value!==keep.v&&!el.type.match(/month|date/)) el.value=keep.v; } }
+}
+function ypLi(it){ return `<li class="${it.status==="done"?"done":""}"><input type="checkbox" class="yp-chk" data-yp-done="${esc(it.id)}" ${it.status==="done"?"checked":""} aria-label="Done"><input class="yp-text" data-yp-text="${esc(it.id)}" value="${esc(it.text||"")}" aria-label="Edit goal"><input class="yp-mini-in" type="month" data-yp-field="due" data-yp-id="${esc(it.id)}" value="${esc(it.due||"")}" aria-label="By when"><button type="button" class="yp-owner ${esc(it.owner||"Both")}" data-yp-owner="${esc(it.id)}" title="Tap to change who owns this">${esc(it.owner||"Both")}</button><button type="button" class="yp-x" data-yp-del="${esc(it.id)}" aria-label="Delete">×</button></li>`; }
+document.addEventListener("submit",async e=>{ const f=e.target.closest("[data-yp-add]"); if(!f) return; e.preventDefault(); const sec=f.dataset.ypAdd, ins=f.querySelectorAll("input");
+  if(sec==="cal"){ const d=ins[0].value, t=ins[1].value.trim(); if(!d||!t){ toast("Add a date and what's happening."); return; } if(await ypAdd("cal",{date:d,text:t.slice(0,120)})){ ins[1].value=""; } return; }
+  const t=ins[0].value.trim(); if(!t) return; if(await ypAdd(sec,{text:t.slice(0,160),...(f.dataset.ypArea?{area:f.dataset.ypArea}:{})})) ins[0].value=""; });
+document.addEventListener("click",async e=>{
+  const id=e.target.closest("[data-yp-idea]"); if(id){ const sec=id.dataset.ypIdea, body={text:id.dataset.ypT}; if(id.dataset.ypDate) body.date=id.dataset.ypDate; if(id.dataset.ypDue) body.due=id.dataset.ypDue;
+    if(sec==="goal"){ const f=id.closest(".yp-card").querySelector("form[data-yp-area]"); if(f) body.area=f.dataset.ypArea; } id.disabled=true; await ypAdd(sec,body); return; }
+  const ow=e.target.closest("[data-yp-owner]"); if(ow){ const it=(S.planItems||[]).find(x=>x.id===ow.dataset.ypOwner); if(it){ const nx=ypOwners.at((ypOwners.indexOf(it.owner||"Both")+1)%3); ypSet(it.id,{owner:nx}); } return; }
+  const dl=e.target.closest("[data-yp-del]"); if(dl){ ypDel(dl.dataset.ypDel); return; }
+});
+document.addEventListener("change",async e=>{
+  const c=e.target.closest("[data-yp-done]"); if(c){ ypSet(c.dataset.ypDone,{status:c.checked?"done":"todo"}); return; }
+  const tx=e.target.closest("[data-yp-text]"); if(tx){ const v=tx.value.trim(); if(v) ypSet(tx.dataset.ypText,{text:v.slice(0,160)}); else ypDel(tx.dataset.ypText); return; }
+  const fd=e.target.closest("[data-yp-field]"); if(fd){ const k=fd.dataset.ypField; let v=fd.value.trim(); if(k==="amount"){ v=isFormula(v)?calcExpr(v):parseFloat(v.replace(/[^0-9.]/g,"")); v=isFinite(v)?Math.round(v):0; } ypSet(fd.dataset.ypId,{[k]:v}); return; }
+  const pl=e.target.closest("[data-yp-plan]"); if(pl){ let v=pl.value.trim(); v=isFormula(v)?calcExpr(v):parseFloat(v.replace(/[^0-9.]/g,"")); v=isFinite(v)?Math.round(v):0; write(db=>db.doc("settings/plan").set({...(S.plan||{}),[pl.dataset.ypPlan]:v,updatedAt:Date.now()}),"Saved"); return; }
+});
+document.addEventListener("keydown",e=>{ const t=e.target.closest("#ypWrap .yp-text, #ypWrap .yp-mini-in"); if(t&&e.key==="Enter"){ e.preventDefault(); t.blur(); } });
+
 /* ================= boot ================= */
 let start=(location.hash||"").slice(1); if(!TABS.includes(start)){ try{ start=localStorage.getItem("ledger-tab")||""; }catch(e){} }
 S.bills=S.bills||[]; resetBill(); setTab(start||"overview");
@@ -2007,6 +2177,7 @@ status("Loading your ledger…");
   sub("txns","live",t=>({...t,who:NICK(t.who),amount:Number(t.amount)||0}));
   sub("history","histDocs");
   sub("loans","loans");
+  sub("planItems","planItems");
   sub("budgets","budgets");
   sub("accounts","accounts",a=>({...a,owner:NICK(a.owner),group:normGroup(a),balance:Number(a.balance)||0}));
   sub("snapshots","snaps");
