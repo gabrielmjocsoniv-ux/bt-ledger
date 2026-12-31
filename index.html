@@ -740,7 +740,7 @@ body.modal-open{overflow:hidden}
       <div class="kpis" id="bKpis"></div>
       <div class="g">
         <div class="panel c8">
-        <div class="ph"><h2>Category budgets</h2><div class="seg" style="width:auto" id="budView"><button type="button" data-budview="year">Full year</button><button type="button" data-budview="month">Per month</button></div><span>saves when you leave a field</span></div>
+        <div class="ph"><h2>Category budgets</h2><div class="seg" style="width:auto" id="budYears"></div><div class="seg" style="width:auto" id="budView"><button type="button" data-budview="year">Full year</button><button type="button" data-budview="month">Per month</button></div><span>saves when you leave a field</span></div>
         <div class="brow h"><span>Category</span><span>Type</span><span style="text-align:right" id="budHead">Budget</span><span id="budSpentHead">Spent · projected</span><span></span></div>
         <div id="bRows"></div>
         <form class="actions" id="addCat" style="margin-top:14px"><input id="newCat" placeholder="New category" aria-label="New category" style="flex:1 1 200px;width:auto"><button class="btn ghost" type="submit">Add category</button></form>
@@ -919,14 +919,14 @@ body.modal-open{overflow:hidden}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261231k";
+(function(){ const BUILD="20261231m";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261231k"></script>
-<script src="config.js?v=20261231k"></script>
-<script src="connect.js?v=20261231k"></script>
+<script src="supabase.js?v=20261231m"></script>
+<script src="config.js?v=20261231m"></script>
+<script src="connect.js?v=20261231m"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -984,8 +984,10 @@ async function write(fn, okMsg){
 }
 
 /* ================= derived data ================= */
-function expCats(){
-  if(S.budgets.length) return [...S.budgets].sort((a,b)=>(a.order??0)-(b.order??0)).map(b=>({id:b.id,name:b.category,amount:Number(b.amount)||0,annual:Number(b.annual)||Math.round((Number(b.amount)||0)*12),kind:b.kind||"want",saved:true,order:b.order}));
+function expCats(yrArg){
+  if(S.budgets.length){ const yr=String(yrArg||S.month||THIS_MONTH).slice(0,4);
+    return [...S.budgets].filter(b=>!(b.until&&yr>String(b.until))&&!(b.from&&yr<String(b.from))).sort((a,b)=>(a.order??0)-(b.order??0)).map(b=>{ const yv=b.years&&b.years[yr]!=null?Number(b.years[yr])||0:null, an=yv!=null?yv:(Number(b.annual)||Math.round((Number(b.amount)||0)*12));
+      return {id:b.id,name:b.category,amount:yv!=null?Math.round(yv/12):(Number(b.amount)||0),annual:an,years:b.years||{},yr,kind:b.kind||"want",saved:true,order:b.order}; }); }
   return EXP_DEFAULT.map(([c,k],i)=>({id:slug(c),name:c,amount:0,annual:0,kind:k,saved:false,order:i}));
 }
 function catColor(name){ const i=expCats().findIndex(c=>c.name===name); if(i>=0) return PALETTE[i%PALETTE.length]; const j=INC_CATS.indexOf(name); return j>=0?PALETTE[(j+3)%PALETTE.length]:"#9AA3BF"; }
@@ -1380,6 +1382,7 @@ async function voiceOpen(text){
 })();
 /* ================= BUDGET & BILLS ================= */
 function renderBudget(){
+  { const cy=+String(THIS_MONTH).slice(0,4), sy=String(S.month).slice(0,4); $("budYears").innerHTML=[cy,cy+1].map(y=>`<button type="button" data-budyr="${y}" aria-pressed="${String(y)===sy}">${y}</button>`).join(""); }
   fixBudgetMix();
   const k=S.month, cats=expCats(), cs=catSpend(k), T=totals(k), pf=paceFrac(k), tb=sum(cats,c=>c.amount), inc=Number(S.plan.income)||0, rate=(Number(S.plan.rate)||20)/100;
   $("bKpis").innerHTML=kpi("Planned income",peso(inc),"per month")+kpi("Budgeted",peso(tb),`${cats.filter(c=>c.amount>0).length} categories`)+kpi("Planned savings",peso(inc-tb),inc?`${pct((inc-tb)/inc)} vs ${pct(rate)} target`:"set your income",inc&&(inc-tb)/inc<rate?"wrn":"")+kpi(`Left in ${mLabel(k,true)}`,peso(tb-T.exp),`${peso(T.exp)} spent`,tb-T.exp<0?"neg":"");
@@ -1439,13 +1442,29 @@ function renderBudgetInsights(k){
     if(prev) out.push({c:Sp>prev?"r":"g",i:Sp>prev?"↑":"↓",t:`<b>${Sp>prev?pct(Sp/prev-1)+" more":pct(1-Sp/prev)+" less"} than ${py}</b> over the same months (${peso(Sp)} vs ${peso(prev)}).`});
     const need=sum(rows.filter(r=>r.kind==="need"),r=>r.s); if(Sp) out.push({c:"b",i:"i",t:`<b>Needs ${pct(need/Sp)}, wants ${pct(1-need/Sp)}</b> of what you spent in ${yr}, using each category's Need/Want tag.`});
   }
+  if(Y&&!ex.length&&yr>String(THIS_MONTH).slice(0,4)){ out.length=0;
+    { const py0=String(Number(yr)-1), ps0=sum(S.txns.filter(t=>isExpRaw(t)&&String(t.date).startsWith(py0)),t=>t.amount), bg=[...rows].sort((a,b)=>b.b-a.b)[0];
+      $("bKpis").innerHTML=kpi(`Budget ${yr}`,peso(B),`${rows.filter(r=>r.b>0).length} categories`)+kpi("Per month",peso(B/12),"to spend on average")+kpi(`${py0} actual`,peso(ps0),B>ps0?`plan is ${pct(B/ps0-1)} higher`:`plan is ${pct(1-B/ps0)} lower`)+(bg?kpi(`Without ${bg.n}`,peso(B-bg.b),`${peso((B-bg.b)/12)} a month`):""); }
+    const py=String(Number(yr)-1), prevC=expCats(py), pex=S.txns.filter(t=>isExpRaw(t)&&String(t.date).startsWith(py)), pby={}; pex.forEach(t=>{const c=t.category||"Uncategorized"; pby[c]=(pby[c]||0)+t.amount});
+    const pS=sum(pex,t=>t.amount), pB=sum(prevC,c=>c.annual), oo=sum(pex.filter(isOneOff),t=>t.amount);
+    out.push({c:"b",i:"i",t:`<b>${yr} plan: ${peso(B)}</b>, about ${peso(B/12)} a month, across ${rows.filter(r=>r.b>0).length} categories.`});
+    out.push({c:B>pS?"r":"g",i:B>pS?"↑":"↓",t:`<b>${B>pS?pct(B/pS-1)+" more":pct(1-B/pS)+" less"} than you actually spent in ${py}</b> (${peso(pS)}${oo?`, or ${peso(pS-oo)} without one-time items`:""}). ${py}'s budget was ${peso(pB)}.`});
+    const big=rows.filter(r=>r.b>0).map(r=>({...r,act:pby[r.n]||0})).sort((a,b)=>b.b-a.b)[0]; if(big&&B) out.push({c:"b",i:"i",t:`<b>${esc(big.n)} is the biggest line</b> at ${peso(big.b)}, ${pct(big.b/B)} of the plan. Without it, the rest is ${peso(B-big.b)} (${peso((B-big.b)/12)} a month).`});
+    const ch=rows.map(r=>({n:r.n,b:r.b,a:pby[r.n]||0})).filter(r=>r.b>0||r.a>0);
+    const tight=ch.filter(r=>r.a-r.b>3000).sort((x,y)=>(y.a-y.b)-(x.a-x.b)).slice(0,3);
+    tight.forEach(r=>out.push({c:"r",i:"!",t:`<b>${esc(r.n)}: ${peso(r.b)} planned vs ${peso(r.a)} spent in ${py}.</b> That's ${peso(r.a-r.b)} less, about ${peso((r.a-r.b)/12)} a month to cut.`}));
+    const loose=ch.filter(r=>r.a>0&&r.b>r.a*1.5&&r.b-r.a>10000).sort((x,y)=>(y.b-y.a)-(x.b-x.a)).slice(0,3);
+    loose.forEach(r=>out.push({c:"g",i:"✓",t:`<b>${esc(r.n)} has room:</b> ${peso(r.b)} planned vs ${peso(r.a)} in ${py}.`}));
+    const gone=prevC.filter(c=>!rows.some(r=>r.n===c.name)&&(pby[c.name]||0)>0); if(gone.length) out.push({c:"b",i:"i",t:`<b>Not in the ${yr} plan: ${gone.map(c=>esc(c.name)).join(", ")}</b>, which had ${gone.map(c=>peso(pby[c.name])).join(" and ")} in ${py}. Log those under the new categories.`});
+    const noB=ch.filter(r=>!r.b&&r.a>0); if(noB.length) out.push({c:"b",i:"i",t:`<b>No ${yr} budget yet for ${noB.map(r=>esc(r.n)).join(", ")}</b>, which had ${peso(sum(noB,r=>r.a))} in ${py}.`});
+  }
   $("bInsSub").textContent=lbl;
   const BIC={"!":'<path d="M12 7v6"/><circle cx="12" cy="17" r=".6"/>',"✓":'<path d="M6 12.5l4 4 8-9"/>',"★":'<path d="M12 5l2.1 4.3 4.7.7-3.4 3.3.8 4.7L12 15.8 7.8 18l.8-4.7-3.4-3.3 4.7-.7z"/>',"i":'<path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6"/>',"↑":'<path d="M12 18V6M7 11l5-5 5 5"/>',"↓":'<path d="M12 6v12M7 13l5 5 5-5"/>'};
   $("bIns").innerHTML=out.length?out.map(o=>`<div class="bin"><i class="${o.c}"><svg viewBox="0 0 24 24">${BIC[o.i]||BIC.i}</svg></i><div>${o.t}</div></div>`).join(""):`<p class="note">Everything is within budget for ${lbl}.</p>`;
 }
 $("bRows").addEventListener("focusout",()=>setTimeout(()=>{ if(S.pendingBudget&&!$("bRows").contains(document.activeElement)) renderBudget(); },0));
 async function ensureBudgetDocs(){ if(S.budgets.length) return true; for(const c of expCats()){ if(!(await write(db=>db.doc("budgets/"+c.id).set({category:c.name,amount:0,kind:c.kind,order:c.order})))) return false; } return true; }
-$("bRows").addEventListener("change",async e=>{ const i=e.target.closest("[data-bud]"); if(!i) return; const c=expCats().find(x=>x.id===i.dataset.bud); if(!c) return; const v=Math.max(0,Math.round(parseFloat(i.value)||0)); const upd=i.dataset.mode==="year"?{annual:v,amount:Math.round(v/12)}:{amount:v,annual:v*12}; if(!(await ensureBudgetDocs())) return; await write(db=>db.doc("budgets/"+c.id).update(upd),`${c.name} budget saved`); });
+$("bRows").addEventListener("change",async e=>{ const i=e.target.closest("[data-bud]"); if(!i) return; const c=expCats().find(x=>x.id===i.dataset.bud); if(!c) return; const v=Math.max(0,Math.round(parseFloat(i.value)||0)); const an=i.dataset.mode==="year"?v:v*12, yr=c.yr; const upd={years:{...(c.years||{}),[yr]:an}}; if(yr===String(THIS_MONTH).slice(0,4)||!c.years||!Object.keys(c.years).length){ upd.annual=an; upd.amount=Math.round(an/12); } if(!(await ensureBudgetDocs())) return; await write(db=>db.doc("budgets/"+c.id).update(upd),`${c.name} budget saved`); });
 document.addEventListener("click",async e=>{
   const k=e.target.closest("[data-kind]"); if(k){ const c=expCats().find(x=>x.id===k.dataset.kind); if(!c) return; if(!(await ensureBudgetDocs())) return; await write(db=>db.doc("budgets/"+c.id).update({kind:c.kind==="need"?"want":"need"})); return; }
   const rl=e.target.closest("[data-reclog]"); if(rl){ const b=S.bills.find(x=>x.id===rl.dataset.reclog); if(b) await logOcc(b,rl.dataset.occ,b.amount); return; }
@@ -1460,7 +1479,7 @@ document.addEventListener("click",async e=>{
 });
 $("planInc").addEventListener("change",async e=>{ const income=Math.max(0,Math.round(parseFloat(e.target.value)||0)); await write(db=>db.doc("settings/plan").set({...S.plan,income}),"Expected income saved"); });
 $("planRate").addEventListener("change",async e=>{ const rate=clamp(Math.round(parseFloat(e.target.value)||0),0,90); await write(db=>db.doc("settings/plan").set({...S.plan,rate}),"Savings target saved"); });
-$("addCat").onsubmit=async e=>{ e.preventDefault(); const name=$("newCat").value.trim().slice(0,40); if(!name) return; const cats=expCats(); if(cats.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast("That category already exists.");return} if(!(await ensureBudgetDocs())) return; let id=slug(name); while(cats.some(c=>c.id===id)) id+="-2"; if(await write(db=>db.doc("budgets/"+id).set({category:name,amount:0,kind:"want",order:cats.length}),`${name} added`)) $("newCat").value=""; };
+$("addCat").onsubmit=async e=>{ e.preventDefault(); const name=$("newCat").value.trim().slice(0,40); if(!name) return; const cats=expCats(); if(cats.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast("That category already exists.");return} if(!(await ensureBudgetDocs())) return; let id=slug(name); while(cats.some(c=>c.id===id)) id+="-2"; if(await write(db=>db.doc("budgets/"+id).set({category:name,amount:0,kind:"want",order:cats.length,years:{[String(S.month).slice(0,4)]:0},from:String(S.month).slice(0,4)}),`${name} added`)) $("newCat").value=""; };
 function resetBill(){ S.editBill=null; $("billForm").reset(); $("rStart").value=TODAY; $("rMode").value="auto"; fillRecCats(); syncRecForm(); $("bSave").textContent="Add"; $("bCancel").hidden=true; }
 $("bCancel").onclick=resetBill;
 $("rType").onchange=fillRecCats; $("rFreq").onchange=syncRecForm;
@@ -2591,6 +2610,7 @@ function renderSuggestions(){
 
 /* ===== tap a category: every expense inside it ===== */
 S.detSort="amount"; S.budView="year";
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-budyr]"); if(b){ const y=b.dataset.budyr; S.month=y===String(THIS_MONTH).slice(0,4)?THIS_MONTH:`${y}-01`; render(); } });
 /* one-time fix: a yearly figure typed into the old per-month box */
 S.budFixed=false;
 function fixBudgetMix(){ if(S.budFixed||!S.budgets.length) return; S.budFixed=true;
