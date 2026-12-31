@@ -655,6 +655,27 @@ body.modal-open{overflow:hidden}
 .drv-bar .dv i{position:absolute;top:0;bottom:0;border-radius:99px}.drv-bar .dv i.p{left:50%;background:#1E8E5A}.drv-bar .dv i.n{right:50%;background:#C0392B}
 .yp-drv .yp-row small{display:block;color:var(--muted);font-size:.76rem}
 @media (max-width:900px){.drv-grid{grid-template-columns:1fr}}
+.yp-targets{margin-top:14px}
+.tq-form{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr) auto;gap:10px;margin-bottom:16px}.tq-form input,.tq-form select{min-width:0}
+.tq-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tq{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:10px}.tq.now{border-color:var(--royal);box-shadow:0 0 0 1px var(--royal)}
+.tq-h{display:flex;align-items:baseline;gap:8px}.tq-h b{font-family:var(--display);font-size:1.25rem}.tq-h span{color:var(--muted);font-size:.8rem}.tq-h em{margin-left:auto;font-style:normal;font-size:.78rem;font-weight:700;color:var(--royal)}
+.tq-sec h5{margin:0 0 4px;font-size:.78rem;color:var(--muted);font-weight:700}.tq-sec:first-of-type{background:var(--sunk);border-radius:10px;padding:8px}
+.tq-empty{margin:0;font-size:.8rem;color:var(--faint)}
+.tq .yp-list li{flex-wrap:wrap}.tq .yp-list .yp-text{flex:1 1 120px}
+.yp-per{font:inherit;font-size:.74rem;border:1px solid var(--line);border-radius:8px;padding:2px 4px;background:var(--surface);max-width:120px}
+.tq-add{border:0;background:none;color:var(--royal);font:inherit;font-size:.8rem;font-weight:600;padding:2px 0;cursor:pointer}
+.tq-undated{margin-top:14px}.tq-undated summary{cursor:pointer;font-weight:600;font-size:.88rem;color:var(--muted)}
+.cal-goals{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:.84rem}.cal-goals span{background:#EAF0FF;color:#1C3BB5;border-radius:99px;padding:3px 10px;font-weight:600}.cal-goals span.done{text-decoration:line-through;opacity:.6}.cal-goals i{font-style:normal;font-size:.7rem;background:#1C3BB5;color:#fff;border-radius:99px;padding:0 6px;margin-right:5px}
+@media (max-width:1500px){.tq-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.tq-grid{grid-template-columns:1fr}.tq-form{grid-template-columns:1fr 1fr}.tq-form input{grid-column:1/-1}.tq-form button{grid-column:1/-1}}
+.tq .yp-list li{display:grid!important;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:6px 0}
+.tq .yp-list li .yp-text{grid-column:2/4;width:100%;font-weight:600}
+.tq .yp-list li .yp-owner{grid-column:2;grid-row:2;justify-self:start}.tq .yp-list li .yp-per{grid-column:2;grid-row:2;justify-self:end;margin-right:-4px}.tq .yp-list li .yp-x{grid-column:3;grid-row:2}
+.tq .yp-list li .yp-chk{grid-row:1}
+.tq .yp-list li{grid-template-columns:22px auto minmax(0,1fr) auto!important}
+.tq .yp-list li .yp-text{grid-column:2/5!important;font-size:.88rem}
+.tq .yp-list li .yp-owner{grid-column:2!important;grid-row:2}.tq .yp-list li .yp-per{grid-column:3!important;grid-row:2;justify-self:stretch!important;max-width:none;margin:0!important;width:100%}.tq .yp-list li .yp-x{grid-column:4!important;grid-row:2}
 </style>
 </head>
 <body>
@@ -925,14 +946,14 @@ body.modal-open{overflow:hidden}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261231n";
+(function(){ const BUILD="20261231o";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261231n"></script>
-<script src="config.js?v=20261231n"></script>
-<script src="connect.js?v=20261231n"></script>
+<script src="supabase.js?v=20261231o"></script>
+<script src="config.js?v=20261231o"></script>
+<script src="connect.js?v=20261231o"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -2423,6 +2444,7 @@ function ypCalendar(cal){
   const upcoming=cal.filter(c=>(c.date||"")>=today).slice(0,8);
   return `<div class="yp-calwrap"><div class="panel yp-calmain">
     <div class="yp-calbar"><button type="button" class="icon-btn" data-cal-nav="-1" aria-label="Previous month">‹</button><h2>${mLabel(m)}</h2><button type="button" class="icon-btn" data-cal-nav="1" aria-label="Next month">›</button><button type="button" class="mini" data-cal-nav="0">Today</button></div>
+    ${(()=>{ const gs=(S.planItems||[]).filter(x=>x.year===YP_YEAR&&x.sec==="goal"&&x.due&&(x.q?(Math.ceil(+x.due.slice(5)/3)===Math.ceil(+m.slice(5)/3)&&x.due.slice(0,4)===m.slice(0,4)):x.due===m)); return gs.length?`<div class="cal-goals"><b>Goals ${mLabel(m,true)}:</b>${gs.map(g=>`<span class="${g.status==="done"?"done":""}">${g.q?`<i>Q${Math.ceil(+g.due.slice(5)/3)}</i>`:""}${esc(g.text)}</span>`).join("")}</div>`:""; })()}
     <div class="yp-grid7 yp-dow">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div>${d}</div>`).join("")}</div>
     <div class="yp-grid7">${cells.map(d=>{ if(!d) return `<div class="yp-day empty"></div>`; const ev=cal.filter(c=>c.date===d); return `<button type="button" class="yp-day ${d===today?"today":""} ${d===sel?"sel":""} ${ev.length?"has":""}" data-cal-day="${d}" aria-label="${d}${ev.length?`, ${ev.length} event${ev.length>1?"s":""}`:""}"><span class="n">${Number(d.slice(8))}</span>${ev.slice(0,2).map(e=>`<span class="ev">${esc(e.text)}</span>`).join("")}${ev.length>2?`<span class="more">+${ev.length-2} more</span>`:""}</button>`; }).join("")}</div>
   </div>
@@ -2434,6 +2456,33 @@ function ypCalendar(cal){
     ${upcoming.length?`<ul class="yp-up">${upcoming.map(c=>`<li><button type="button" data-cal-jump="${c.date}"><b>${mLabel(c.date.slice(0,7),true)} ${Number(c.date.slice(8))}</b><span>${esc(c.text)}</span></button></li>`).join("")}</ul>`:`<p class="note">Nothing yet. Add trips, the wedding, bonuses and review dates.</p>`}
   </div></div>`;
 }
+
+/* ===== monthly & quarterly goals ===== */
+const YP_MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const ypPer=it=>{ const d=String(it.due||""); if(!/^\d{4}-\d\d$/.test(d)) return ""; return it.q?`${d.slice(0,4)}-Q${Math.ceil(+d.slice(5)/3)}`:d; };
+function ypPerOpts(sel){ const y=YP_YEAR; let o=`<option value="">No date yet</option>`; for(let q=1;q<=4;q++){ o+=`<optgroup label="Q${q}"><option value="${y}-Q${q}" ${sel===`${y}-Q${q}`?"selected":""}>Q${q} (by end of ${YP_MN[q*3-1]})</option>`; for(let m=q*3-2;m<=q*3;m++){ const v=`${y}-${pad(m)}`; o+=`<option value="${v}" ${sel===v?"selected":""}>${YP_MN[m-1]}</option>`; } o+=`</optgroup>`; } return o; }
+function ypPerToPatch(v){ if(!v) return {due:"",q:false}; const m=v.match(/^(\d{4})-Q(\d)$/); return m?{due:`${m[1]}-${pad(+m[2]*3)}`,q:true}:{due:v,q:false}; }
+function ypTargets(goals){
+  const y=String(YP_YEAR), mine=goals.filter(g=>String(g.due||"").startsWith(y)), undated=goals.filter(g=>!String(g.due||"").startsWith(y));
+  const li=g=>`<li class="${g.status==="done"?"done":""}"><input type="checkbox" class="yp-chk" data-yp-done="${esc(g.id)}" ${g.status==="done"?"checked":""} aria-label="Done"><input class="yp-text" data-yp-text="${esc(g.id)}" value="${esc(g.text||"")}" title="${esc(g.text||"")}" aria-label="Edit goal"><button type="button" class="yp-owner ${esc(g.owner||"Both")}" data-yp-owner="${esc(g.id)}">${esc(g.owner||"Both")}</button><select class="yp-per" data-yp-per="${esc(g.id)}" aria-label="When">${ypPerOpts(ypPer(g))}</select><button type="button" class="yp-x" data-yp-del="${esc(g.id)}" aria-label="Delete">×</button></li>`;
+  const nowM=String(THIS_MONTH);
+  const qs=[1,2,3,4].map(q=>{ const qg=mine.filter(g=>g.q&&ypPer(g)===`${y}-Q${q}`), months=[q*3-2,q*3-1,q*3].map(m=>({m,k:`${y}-${pad(m)}`,g:mine.filter(g=>!g.q&&g.due===`${y}-${pad(m)}`)}));
+    const tot=qg.length+sum(months,x=>x.g.length), done=qg.filter(g=>g.status==="done").length+sum(months,x=>x.g.filter(g=>g.status==="done").length);
+    return `<div class="tq ${nowM>=`${y}-${pad(q*3-2)}`&&nowM<=`${y}-${pad(q*3)}`?"now":""}"><div class="tq-h"><b>Q${q}</b><span>${YP_MN[q*3-3].slice(0,3)} to ${YP_MN[q*3-1].slice(0,3)}</span>${tot?`<em>${done}/${tot}</em>`:""}</div>
+      <div class="tq-sec"><h5>By end of Q${q}</h5>${qg.length?`<ul class="yp-list">${qg.map(li).join("")}</ul>`:`<p class="tq-empty">No quarter goal yet</p>`}</div>
+      ${months.map(x=>`<div class="tq-sec"><h5>${YP_MN[x.m-1]}</h5>${x.g.length?`<ul class="yp-list">${x.g.map(li).join("")}</ul>`:""}<button type="button" class="tq-add" data-tq-add="${x.k}">+ Goal for ${YP_MN[x.m-1].slice(0,3)}</button></div>`).join("")}</div>`; }).join("");
+  const area=YP_AREAS.map(a=>`<option value="${a.k}">${esc(a.n)}</option>`).join("");
+  return `<div class="panel yp-targets" id="ypTargets"><div class="ph"><h2>Goals by month and quarter</h2><span>${mine.filter(g=>g.status==="done").length} of ${mine.length} done</span></div>
+    <p class="note" style="margin:-6px 0 12px">Set what you want done by a month or by the end of a quarter, like "Buy a car by March". These also show in Life areas.</p>
+    <form class="tq-form" data-tq-form><input placeholder="e.g. Buy a car" aria-label="Goal" maxlength="160" required><select aria-label="When" data-tq-when>${ypPerOpts(`${y}-Q1`)}</select><select aria-label="Life area">${area}</select><button class="btn" type="submit">Add goal</button></form>
+    <div class="tq-grid">${qs}</div>
+    ${undated.length?`<details class="tq-undated"><summary>${undated.length} goal${undated.length===1?"":"s"} without a ${y} date. Give them a month or quarter</summary><ul class="yp-list">${undated.map(li).join("")}</ul></details>`:""}</div>`;
+}
+document.addEventListener("submit",async e=>{ const f=e.target.closest("[data-tq-form]"); if(!f) return; e.preventDefault(); e.stopImmediatePropagation();
+  const t=f.querySelector("input").value.trim(), [w,a]=f.querySelectorAll("select"); if(!t) return;
+  if(await ypAdd("goal",{text:t.slice(0,160),area:a.value,...ypPerToPatch(w.value)})){ f.querySelector("input").value=""; toast("Goal added"); } },true);
+document.addEventListener("change",e=>{ const p=e.target.closest("[data-yp-per]"); if(p) ypSet(p.dataset.ypPer,ypPerToPatch(p.value)); });
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-tq-add]"); if(!b) return; const f=document.querySelector("[data-tq-form]"); if(!f) return; f.querySelector("[data-tq-when]").value=b.dataset.tqAdd; const i=f.querySelector("input"); f.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>i.focus(),250); });
 function renderYearPlan(){
   const w=$("ypWrap"); if(!w) return;
   if(S.vbDrag) return;
@@ -2450,7 +2499,7 @@ function renderYearPlan(){
       ${ypRecap()}`; }
   else if(v==="areas"){ body=`<p class="yp-sub">For each part of life: what we achieved, what we learned, our goals and what we'll apply. Tap a card to open it.</p><div class="yp-aspects">${YP_ASPECTS.map(a=>{ const n=k=>all.filter(x=>ypSecOf(x)===k&&ypAreaOf(x)===a.k).length, g=all.filter(x=>x.sec==="goal"&&ypAreaOf(x)===a.k), open=S.ypOpen.has(a.k);
     return `<section class="yp-asp ${open?"open":""}"><button type="button" class="yp-asp-h" data-yp-toggle="${a.k}" aria-expanded="${open}"><span class="yp-ic">${a.i}</span><b>${a.n}</b><span class="yp-counts">${n("win")+n("learn")+g.length?`${n("win")} wins · ${n("learn")} learnings · ${g.length} goals`:"Not started"}</span><span class="yp-chev">${open?"−":"+"}</span></button>${open?`<div class="yp-asp-b">${YP_PARTS.map(([p,l])=>ypPart(a,p,l)).join("")}</div>`:""}</section>`; }).join("")}</div>`; }
-  else if(v==="calendar"){ body=ypCalendar(all.filter(x=>x.sec==="cal").sort((a,b)=>(a.date||"").localeCompare(b.date||""))); }
+  else if(v==="calendar"){ body=ypCalendar(all.filter(x=>x.sec==="cal").sort((a,b)=>(a.date||"").localeCompare(b.date||"")))+ypTargets(all.filter(x=>x.sec==="goal")); }
   else if(v==="board"){ body=vbRender(); }
   else if(v==="money"){ const buys=all.filter(x=>x.sec==="buy").sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)), buyTot=sum(buys,b=>Number(b.amount)||0), cap=Math.max(0,avgSaving())*12;
     const t=S.plan||{}, base=Number(t.nwBase2027)||0, stretch=Number(t.nwStretch2027)||0, latest=[...S.snaps].sort((a,b)=>a.month.localeCompare(b.month)).at(-1), cur=latest?Number(latest.net)||0:0;
