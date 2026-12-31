@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-look="b">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -14,8 +14,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&display=swap">
 <style>
 /* Layout: royal blue side rail (top bar on phones) + one working canvas. Hero card per tab, then panels in a 12-col grid. */
 :root{
@@ -549,6 +547,28 @@ body::before{background:var(--bg)}
 .acct-btn{border:1px solid var(--line)!important;background:var(--surface)!important;color:var(--ink)!important}
 .hero .delta.flat{background:var(--sunk);color:var(--muted)}
 html,body{overflow-x:clip}
+@font-face{font-family:"Figtree";src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Bricolage";src:url(fonts/bricolage-grotesque-latin-standard-normal.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+:root{--display:"Bricolage","Figtree",system-ui,sans-serif}
+.pagehead h1,.big,.kpi .v,.hero-stats b,.yp-hero h2,.brand b{font-family:var(--display)}
+.pagehead h1{font-weight:700;letter-spacing:-.03em}
+.big{font-weight:600;letter-spacing:-.04em}
+.kpi .v{font-weight:650}
+/* B: flat royal hero card */
+html[data-look="b"] .hero{background:#2B45B5;border:0;color:#fff}
+html[data-look="b"] .hero .eyebrow{color:rgba(255,255,255,.72)}
+html[data-look="b"] .big{color:#fff}
+html[data-look="b"] .big small{opacity:.6}
+html[data-look="b"] .hero .spark{color:#fff}
+html[data-look="b"] .hero .delta{background:rgba(255,255,255,.16);color:#fff}
+html[data-look="b"] .hero-stats{background:rgba(255,255,255,.14)}
+html[data-look="b"] .hero-stats div{background:rgba(10,20,80,.22)}
+html[data-look="b"] .hero-stats label,html[data-look="b"] .hero-stats small{color:rgba(255,255,255,.72)}
+html[data-look="b"] .nav button[aria-selected="true"]{background:#2B45B5;color:#fff}
+html[data-look="b"] .kpi{border-top:3px solid #2B45B5}
+html[data-look="b"] .yp-hero{background:#2B45B5;border:0;color:#fff}
+html[data-look="b"] .yp-hero h2{color:#fff}html[data-look="b"] .yp-hero p{color:rgba(255,255,255,.8)}html[data-look="b"] .yp-eyebrow{color:rgba(255,255,255,.75)}
+@media (prefers-color-scheme: dark){html[data-look="b"] .hero,html[data-look="b"] .yp-hero{background:#2A3F9E}}
 </style>
 </head>
 <body>
@@ -818,14 +838,14 @@ html,body{overflow-x:clip}
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261231d";
+(function(){ const BUILD="20261231e";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261231d"></script>
-<script src="config.js?v=20261231d"></script>
-<script src="connect.js?v=20261231d"></script>
+<script src="supabase.js?v=20261231e"></script>
+<script src="config.js?v=20261231e"></script>
+<script src="connect.js?v=20261231e"></script>
 <script>
 (() => {
 /* ================= constants ================= */
