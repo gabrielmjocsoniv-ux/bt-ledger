@@ -626,6 +626,27 @@ details.recadd{margin-top:14px}details.recadd>summary{list-style:none;display:in
 #billList .row,.bills2 .row{grid-template-columns:46px minmax(0,1fr)!important}#billList .row .meta,.bills2 .row .meta{grid-column:2;justify-content:flex-start;flex-wrap:wrap;margin-top:2px}
 .c5 .donut-wrap{grid-template-columns:140px minmax(0,1fr);gap:16px}.c5 .donut-wrap svg{width:140px;height:auto}
 @media (max-width:480px){.c5 .donut-wrap{grid-template-columns:1fr;justify-items:center}.c5 .donut-wrap .legend{width:100%}}
+[data-catm],[data-catyr],[data-trip],[data-trend],[data-cmpgrp],#patTop [data-itemn],#bRows .brow .n{cursor:pointer}
+[data-catm]:hover,[data-catyr]:hover,[data-trip]:hover,[data-cmpgrp]:hover,#patTop [data-itemn]:hover{background:var(--sunk);border-radius:8px}
+[data-trend]:hover{border-color:var(--royal)!important;box-shadow:0 0 0 1px var(--royal)}
+#bRows .brow .n:hover span:last-child{text-decoration:underline}
+.cmodal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px}.cmodal[hidden]{display:none}
+.cm-bg{position:absolute;inset:0;background:rgba(15,22,45,.45)}
+.cm-box{position:relative;background:var(--surface);border-radius:18px;width:min(760px,100%);max-height:min(86vh,900px);overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.cm-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}.cm-head>div{flex:1;min-width:0}.cm-head h2{margin:0;display:flex;align-items:center;gap:9px;font-size:1.3rem}.cm-head h2 .dot{width:11px;height:11px;border-radius:99px;display:inline-block}.cm-head p{margin:4px 0 0;color:var(--muted);font-size:.88rem}.cm-tot{font-family:var(--display);font-size:1.5rem;white-space:nowrap}
+.cm-ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cm-box .det-list{max-height:none}
+.det-row{grid-template-columns:78px minmax(0,1fr) auto auto}
+.det-row.off{opacity:.45}.det-row.off b{text-decoration:line-through}
+.oo{font:inherit;font-size:.72rem;font-weight:700;border:1px dashed var(--line);background:transparent;color:var(--faint);border-radius:99px;padding:3px 9px;cursor:pointer;white-space:nowrap}.oo.on{border:1px solid #E2A23B;background:#FFF4E0;color:#A66A00}
+body.modal-open{overflow:hidden}
+.phright{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.oneoff-tog{display:flex;align-items:center;gap:10px;font:inherit;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 14px;cursor:pointer;max-width:380px}
+.oneoff-tog b{display:block;font-size:.85rem}.oneoff-tog small{display:block;color:var(--muted);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px}
+.oneoff-tog .sw{width:34px;height:20px;border-radius:99px;background:#2F55E4;position:relative;flex:none}.oneoff-tog .sw i{position:absolute;top:2px;left:16px;width:16px;height:16px;border-radius:99px;background:#fff;transition:left .15s}
+.oneoff-tog[aria-pressed=true]{border-color:#E2A23B;background:#FFF8EA}.oneoff-tog[aria-pressed=true] .sw{background:#C9CFDD}.oneoff-tog[aria-pressed=true] .sw i{left:2px}
+@media (max-width:600px){.cm-box{padding:18px 14px;border-radius:16px}.cmodal{padding:10px;align-items:end}.det-row{grid-template-columns:52px minmax(0,1fr) auto}.det-row .oo{grid-column:2;justify-self:start;grid-row:2}.det-row b{grid-row:1/span 2;grid-column:3}.oneoff-tog{max-width:100%}}
+.det-row .oo:not(.on){opacity:0}.det-row:hover .oo,.det-row .oo:focus{opacity:1}@media (hover:none){.det-row .oo:not(.on){opacity:.6}}
 </style>
 </head>
 <body>
@@ -648,12 +669,13 @@ details.recadd{margin-top:14px}details.recadd>summary{list-style:none;display:in
   <main class="main"><div class="main-in">
     <div class="pagehead">
       <div><h1 id="pageTitle">Home</h1><p id="pageSub"></p><div class="seg subtabs" id="subTabs" hidden></div></div>
+      <div class="phright"><button type="button" class="oneoff-tog" id="oneOffTog" hidden></button>
       <div class="month" id="monthBox" aria-label="Month">
         <button class="icon-btn" id="prevM" aria-label="Previous month">&#8249;</button>
         <b id="mLabel">Month</b>
         <button class="icon-btn" id="nextM" aria-label="Next month">&#8250;</button>
         <button class="today-btn" id="todayM" hidden>Today</button>
-      </div>
+      </div></div>
     </div>
     <div class="banner" id="status" hidden></div>
 
@@ -895,14 +917,14 @@ details.recadd{margin-top:14px}details.recadd>summary{list-style:none;display:in
 
 <script>
 /* auto-update: if a newer version of the site is live, reload once to pick it up */
-(function(){ const BUILD="20261231i";
+(function(){ const BUILD="20261231j";
   async function check(){ try{ const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"}); const t=await r.text(); const m=t.match(/const BUILD="([0-9a-z]+)"/); if(m&&m[1]!==BUILD){ const k="bt-reloaded-"+m[1]; if(!sessionStorage.getItem(k)){ sessionStorage.setItem(k,"1"); location.replace(location.pathname+"?v="+m[1]+location.hash); } } }catch(e){} }
   check(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") check(); });
 })();
 </script>
-<script src="supabase.js?v=20261231i"></script>
-<script src="config.js?v=20261231i"></script>
-<script src="connect.js?v=20261231i"></script>
+<script src="supabase.js?v=20261231j"></script>
+<script src="config.js?v=20261231j"></script>
+<script src="connect.js?v=20261231j"></script>
 <script>
 (() => {
 /* ================= constants ================= */
@@ -966,7 +988,10 @@ function expCats(){
 }
 function catColor(name){ const i=expCats().findIndex(c=>c.name===name); if(i>=0) return PALETTE[i%PALETTE.length]; const j=INC_CATS.indexOf(name); return j>=0?PALETTE[(j+3)%PALETTE.length]:"#9AA3BF"; }
 const monthTx = k => S.txns.filter(t=>String(t.date||"").slice(0,7)===k);
-const isExp = t => t.type!=="income";
+const isExpRaw = t => t.type!=="income";
+const ONEOFF_MIN=100000;
+const isOneOff = t => isExpRaw(t) && (t.oneoff===true || (t.oneoff===undefined && Number(t.amount)>=ONEOFF_MIN && !t.billId));
+const isExp = t => isExpRaw(t) && !(S.exOne && isOneOff(t));
 function totals(k){ const tx=monthTx(k); const inc=sum(tx.filter(t=>!isExp(t)),t=>t.amount), exp=sum(tx.filter(isExp),t=>t.amount); return {tx,inc,exp,saved:inc-exp}; }
 function nwTotals(list=S.accounts){ const a=sum(list.filter(x=>x.kind!=="liability"),x=>x.balance), l=sum(list.filter(x=>x.kind==="liability"),x=>x.balance); return {assets:a,liabilities:l,net:a-l}; }
 const liquid = () => sum(S.accounts.filter(a=>LIQUID.includes(a.group)),a=>a.balance);
@@ -1002,6 +1027,7 @@ $("todayM").onclick=()=>{S.month=THIS_MONTH;S.selDay=null;render()};
 function render(){
   $("mLabel").textContent=mLabel(S.month); $("todayM").hidden = S.month===THIS_MONTH;
   ({overview:renderHome,activity:renderActivity,budget:renderBudget,goals:renderGoals,networth:renderNW,whatif:renderWhatIf,patterns:renderPatterns,loans:renderLoans,yearplan:renderYearPlan})[S.tab]();
+  renderOneOffTog();
 }
 
 /* ================= charts ================= */
@@ -1086,7 +1112,7 @@ function renderHome(){
   $("ovDonut").innerHTML = T.exp ? `<div class="donut-wrap">${donutSVG(segs,{center:sel?pesoK(sel.v):pesoK(T.exp),sub:sel?sel.k:"total spent",sel:S.donutSel})}
     <div class="legend">${segs.map(s=>`<button data-donut="${esc(s.k)}" aria-pressed="${S.donutSel===s.k}"><span class="dot" style="background:${s.c}"></span><span class="nm">${esc(s.k)}</span><b>${peso(s.v)}</b><span class="pc">${pct(s.v/T.exp)}</span></button>`).join("")}</div></div>`
     : `<div class="empty"><b>Nothing spent in ${mLabel(k)} yet</b>Tap + to log your first expense.</div>`;
-  { const d=$("ovDetail"); if(d){ if(sel){ const topKeys=new Set(top.map(x=>x[0])); const ex=monthTx(k).filter(isExp); const list=sel.k==="Others"?ex.filter(t=>!topKeys.has(t.category||"Uncategorized")):ex.filter(t=>(t.category||"Uncategorized")===sel.k); d.innerHTML=catDetailHTML(list,sel.k,mLabel(k),'data-detclose="ov"'); d.hidden=false; } else d.hidden=true; } }
+  { const d=$("ovDetail"); if(d){ if(sel){ const topKeys=new Set(top.map(x=>x[0])); const ex=monthTx(k).filter(isExp); const list=sel.k==="Others"?ex.filter(t=>!topKeys.has(t.category||"Uncategorized")):ex.filter(t=>(t.category||"Uncategorized")===sel.k); d.hidden=true; } else d.hidden=true; } }
 
   const cats=expCats(); const csm=catSpend(k);
   const allRows=cats.map(c=>({n:c.name,b:c.amount,s:csm[c.name]||0})); let rows=allRows.filter(r=>r.s>0).sort((a,b)=>b.s-a.s).slice(0,8); const idle=allRows.filter(r=>!r.s&&r.b>0); const mx=Math.max(0,...rows.map(r=>r.s)); rows.forEach(r=>r.max=mx);
@@ -1108,7 +1134,7 @@ function renderHome(){
 function pulseRow(r,pf,k){
   const isNow=k===THIS_MONTH, proj=isNow&&pf>0.1?r.s/pf:r.s, p=r.b?r.s/r.b:(r.s/(r.max||r.s||1)), pp=r.b?proj/r.b:0;
   const cls=r.b&&p>1?"over":r.b&&pp>1?"warn":"";
-  return `<div class="bar-row"><div class="bar-head"><span class="n"><span class="dot" style="background:${catColor(r.n)}"></span>${esc(r.n)}</span><span class="a ${r.b&&p>1?"neg":pp>1?"wrn":""}">${peso(r.s)} / ${r.b?peso(r.b):"no budget"}${isNow&&r.b&&pp>1&&p<=1?` · heading to ${peso(proj)}`:""}</span></div>
+  return `<div class="bar-row" data-catm="${esc(r.n)}" role="button"><div class="bar-head"><span class="n"><span class="dot" style="background:${catColor(r.n)}"></span>${esc(r.n)}</span><span class="a ${r.b&&p>1?"neg":pp>1?"wrn":""}">${peso(r.s)} / ${r.b?peso(r.b):"no budget"}${isNow&&r.b&&pp>1&&p<=1?` · heading to ${peso(proj)}`:""}</span></div>
   <div class="track">${isNow&&r.b?`<div class="fill proj" style="width:${Math.min(pp,1)*100}%"></div>`:""}<div class="fill ${cls}" style="width:${Math.min(p,1)*100}%${r.b?"":`;background:${catColor(r.n)}`}"></div>${isNow&&r.b&&pf<1?`<div class="pace" style="left:${pf*100}%"></div>`:""}</div></div>`;
 }
 function dayTip(k,d,v){ const l=monthTx(k).filter(t=>isExp(t)&&+t.date.slice(8,10)===d).sort((a,b)=>b.amount-a.amount); const dt=new Date(`${k}-${pad(d)}T00:00`);
@@ -1397,6 +1423,10 @@ function renderBudgetInsights(k){
       +kpi("Monthly average",peso(Sp/mDone),`vs ${peso(B/12)} planned`,Sp/mDone>B/12?"wrn":"")
       +(top?kpi(`Excluding ${top.n}`,pct(B-top.b?(Sp-top.s)/(B-top.b):0),"of the rest of the budget",(Sp-top.s)>(B-top.b)?"neg":""):"");
   }
+  { const oo=S.txns.filter(t=>isOneOff(t)&&pick(t)).sort((x,y)=>y.amount-x.amount), ot=sum(oo,t=>t.amount);
+    if(oo.length){ const names=oo.slice(0,3).map(t=>`${esc(t.note||t.category)} ${peso(t.amount)}`).join(", ");
+      if(S.exOne) out.push({c:"b",i:"i",t:`<b>One-time items are left out</b> (${names}). Turn them back on with the switch at the top to see the full ${lbl}.`});
+      else { const sp2=Sp-ot; out.push({c:sp2<=B?"g":"b",i:"★",t:`<b>Without one-time items, ${lbl} spending was ${peso(sp2)}</b>, ${pct(B?sp2/B:0)} of budget${Y?`, about ${peso(sp2/mDone)} a month`:""}. One-time: ${names}.`}); } } }
   over.slice(0,4).forEach(r=>out.push({c:"r",i:"!",t:`<b>${esc(r.n)} ${r.s/r.b>=2?`ran ${(r.s/r.b).toFixed(1)}x budget`:`is ${pct(r.s/r.b-1)} over`}.</b> ${peso(r.s)} vs ${peso(r.b)}, ${peso(r.s-r.b)} over. ${big(r.n)}`}));
   if(over.length){ const top=over[0], restB=B-top.b, restS=Sp-top.s; if(restB>0) out.push({c:restS<=restB?"g":"b",i:"i",t:`Without ${esc(top.n)}, you ${Y&&!curY||!Y?"finished":"are"} at <b>${pct(restS/restB)} of budget</b> (${peso(restS)} of ${peso(restB)}).`}); }
   rows.filter(r=>r.b>=(Y?20000:2000)&&r.s/r.b<.5).sort((a,b)=>(b.b-b.s)-(a.b-a.s)).slice(0,2).forEach(r=>out.push({c:"g",i:"✓",t:`<b>${esc(r.n)} used only ${pct(r.s/r.b)}.</b> ${peso(r.b-r.s)} of ${peso(r.b)} unspent.`}));
@@ -1925,12 +1955,12 @@ function renderPatCharts(months){
   const mset=new Set(months), ex=S.txns.filter(t=>isExp(t)&&mset.has(String(t.date).slice(0,7))), total=sum(ex,t=>t.amount);
   // pie
   const by={}; ex.forEach(t=>{ by[t.category||"Uncategorized"]=(by[t.category||"Uncategorized"]||0)+t.amount; });
-  const arr=Object.entries(by).sort((a,b)=>b[1]-a[1]), top=arr.slice(0,8), rest=sum(arr.slice(8),x=>x[1]);
+  const arr=Object.entries(by).sort((a,b)=>b[1]-a[1]), top=arr, rest=0;
   const segs=top.map(([k,v])=>({k,v,c:catColor(k)})); if(rest) segs.push({k:"Others",v:rest,c:"#9AA3BF"});
   const sel=segs.find(x=>x.k===S.patSel), nFull=months.filter(m=>m<THIS_MONTH).length||1;
   $("patPie").innerHTML=total?`<div class="donut-wrap">${donutSVG(segs,{center:sel?pesoK(sel.v):pesoK(total),sub:sel?sel.k:"total spent",sel:S.patSel})}
     <div class="legend">${segs.map(x=>`<button data-patsel="${esc(x.k)}" aria-pressed="${S.patSel===x.k}" data-tip="${ta(tipHead(esc(x.k))+tipRow(x.c,"Total",peso(x.v))+tipRow(x.c,"Share",pct(x.v/total,1))+tipRow(x.c,"Per month",peso(x.v/Math.max(1,months.length))))}"><span class="dot" style="background:${x.c}"></span><span class="nm">${esc(x.k)}</span><b>${pesoK(x.v)}</b><span class="pc">${pct(x.v/total)}</span></button>`).join("")}</div></div>`:`<p class="note">No spending in this period.</p>`;
-  { const d=$("patDetail"); if(d){ if(sel){ const topKeys=new Set(top.map(x=>x[0])); const list=sel.k==="Others"?ex.filter(t=>!topKeys.has(t.category||"Uncategorized")):ex.filter(t=>(t.category||"Uncategorized")===sel.k); d.innerHTML=catDetailHTML(list,sel.k,`${mLabel(months[0],true)} ${months[0].slice(2,4)} to ${mLabel(months.at(-1),true)} ${months.at(-1).slice(2,4)}`.replace(/(\w+) (\d\d)/g,"$1 ’$2"),'data-detclose="pat"'); d.hidden=false; } else d.hidden=true; } }
+  { const d=$("patDetail"); if(d){ if(sel){ const topKeys=new Set(top.map(x=>x[0])); const list=sel.k==="Others"?ex.filter(t=>!topKeys.has(t.category||"Uncategorized")):ex.filter(t=>(t.category||"Uncategorized")===sel.k); d.hidden=true; if(0) d.innerHTML=catDetailHTML(list,sel.k,`${mLabel(months[0],true)} ${months[0].slice(2,4)} to ${mLabel(months.at(-1),true)} ${months.at(-1).slice(2,4)}`.replace(/(\w+) (\d\d)/g,"$1 ’$2"),'data-detclose="pat"'); } else d.hidden=true; } }
   // year over year
   document.querySelectorAll("#patYoyMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.yoyMode));
   const allEx=S.txns.filter(isExp), years=[...new Set(allEx.map(t=>t.date.slice(0,4)).filter(y=>/^20\d\d$/.test(y)&&y<=THIS_MONTH.slice(0,4)))].sort();
@@ -1954,6 +1984,7 @@ function renderPatCharts(months){
   const grpOf=c=>{ const g=GRP.find(g=>g[1].includes(c)); return g?g[0]:"Other"; };
   const gcol=n=>(GRP.find(g=>g[0]===n)||[0,0,"#9AA3BF"])[2];
   const cats=[...GRP.map(g=>g[0]),"Other"].map(c=>({c,a:avg(exA,nA,t=>grpOf(t.category)===c),b:avg(exB,nB,t=>grpOf(t.category)===c),inc:c==="Other"?"Miscellaneous and anything else":(GRP.find(g=>g[0]===c)[1].join(", "))})).filter(x=>x.a>=200||x.b>=200).sort((x,y)=>Math.max(y.a,y.b)-Math.max(x.a,x.b));
+  S.cmpData={Aset,grpOf,label:lab(Aset)};
   const mx=Math.max(1,...cats.map(x=>Math.max(x.a,x.b)));
   $("patCmpOut").innerHTML=`<div class="cmphead">
       <div><label>Now · ${lab(Aset)}</label><b>${peso(aA)}</b><small>a month, all in</small></div>
@@ -1961,11 +1992,11 @@ function renderPatCharts(months){
       <div><label>Everyday baseline</label><b>${peso(eA)}</b><small>was ${peso(eB)} · ${chg(eA,eB)}</small></div>
       <div><label>Wants per month</label><b>${peso(wA)}</b><small>was ${peso(wB)} · ${chg(wA,wB)}</small></div></div>
     <div class="chart-legend" style="margin:0 0 6px"><span><i style="background:var(--royal)"></i>Now, per month</span><span><i style="background:var(--faint)"></i>Then, per month</span><span>full months only · grouped so older categories compare fairly</span></div>
-    ${cats.map(x=>`<div class="cmprow" data-tip="${ta(tipHead(esc(x.c),esc(x.inc))+tipRow("var(--royal)","Now",peso(x.a)+" / mo")+tipRow("var(--faint)","Then",peso(x.b)+" / mo")+tipRow("transparent","Difference",`${x.a>=x.b?"+":"−"}${peso(Math.abs(x.a-x.b))} / mo`))}"><span class="n"><span class="dot" style="background:${gcol(x.c)}"></span><span>${esc(x.c)}</span></span>
+    ${cats.map(x=>`<div class="cmprow" data-cmpgrp="${esc(x.c)}" role="button" data-tip="${ta(tipHead(esc(x.c),esc(x.inc))+tipRow("var(--royal)","Now",peso(x.a)+" / mo")+tipRow("var(--faint)","Then",peso(x.b)+" / mo")+tipRow("transparent","Difference",`${x.a>=x.b?"+":"−"}${peso(Math.abs(x.a-x.b))} / mo`))}"><span class="n"><span class="dot" style="background:${gcol(x.c)}"></span><span>${esc(x.c)}</span></span>
       <div class="cmpbars"><div style="width:${x.a/mx*100}%;background:var(--royal)"></div><div style="width:${x.b/mx*100}%;background:var(--faint);opacity:.6"></div></div>
       <span class="chg">${x.b?`<span class="${x.a>x.b?"neg":"pos"}">${x.a>x.b?"▲":"▼"} ${x.a>=3*x.b?(x.a/x.b).toFixed(1)+"×":pct(Math.abs(x.a-x.b)/x.b)}</span>`:`<span class="note">new</span>`}</span></div>`).join("")}`;
 }
-document.addEventListener("click",e=>{ const p=e.target.closest("[data-patsel]"); if(p){ S.patSel=S.patSel===p.dataset.patsel?null:p.dataset.patsel; renderPatterns(); return; }
+document.addEventListener("click",e=>{ const p=e.target.closest("[data-patsel],#patPie [data-seg]"); if(p){ const c=p.dataset.patsel||p.dataset.seg; openCat(c,"pat"); return; }
   const y=e.target.closest("#patYoyMode button"); if(y){ S.yoyMode=y.dataset.m; renderPatterns(); return; }
   const c=e.target.closest("#patCmp button"); if(c){ S.cmpMode=c.dataset.c; renderPatterns(); } });
 function renderPatterns(){
@@ -2015,12 +2046,13 @@ function renderPatterns(){
   const ct=cats.map(c=>{ const series=last12.map(m=>sum(ex.filter(t=>t.category===c&&t.date.startsWith(m)),t=>t.amount)); const fullS=last12.map((m,i)=>m<THIS_MONTH?series[i]:null).filter(v=>v!==null);
     const a=fullS.slice(-3), b=fullS.slice(-6,-3); const ra=a.length?sum(a,x=>x)/a.length:0, rb=b.length?sum(b,x=>x)/b.length:0;
     return {c,series,tot:sum(ex.filter(t=>t.category===c),t=>t.amount),ch:rb?(ra-rb)/rb:null,ra,rb}; }).sort((a,b)=>b.tot-a.tot);
-  $("patCats").innerHTML=`<div class="cgrid">${ct.map(x=>`<div class="ccell"><div class="ch"><span class="n"><span class="dot" style="background:${catColor(x.c)}"></span>${esc(x.c)}</span>${x.ch===null?"":`<span class="${x.ch>0.15?"neg":x.ch<-0.15?"pos":"note"}">${x.ch>0?"▲":"▼"} ${x.ch>=2?(1+x.ch).toFixed(1)+"×":pct(Math.abs(x.ch))}</span>`}</div>${miniSpark(x.series,last12,catColor(x.c))}<div class="note">${peso(x.tot)} · ${pct(x.tot/total)} of spending</div></div>`).join("")}</div>`;
+  S.patMonths=months;
+  $("patCats").innerHTML=`<div class="cgrid">${ct.map(x=>`<div class="ccell" data-trend="${esc(x.c)}" role="button" tabindex="0"><div class="ch"><span class="n"><span class="dot" style="background:${catColor(x.c)}"></span>${esc(x.c)}</span>${x.ch===null?"":`<span class="${x.ch>0.15?"neg":x.ch<-0.15?"pos":"note"}">${x.ch>0?"▲":"▼"} ${x.ch>=2?(1+x.ch).toFixed(1)+"×":pct(Math.abs(x.ch))}</span>`}</div>${miniSpark(x.series,last12,catColor(x.c))}<div class="note">${peso(x.tot)} · ${pct(x.tot/total)} of spending</div></div>`).join("")}</div>`;
 
   // top items
   const grp={}; ex.forEach(t=>{ const k=normItem(t.note)||("("+t.category+")"); (grp[k]=grp[k]||{n:t.note||t.category,c:0,t:0,cat:t.category}); grp[k].c++; grp[k].t+=t.amount; });
   const tops=Object.values(grp).sort((a,b)=>b.t-a.t).slice(0,10), freq=Object.values(grp).sort((a,b)=>b.c-a.c).slice(0,1)[0];
-  $("patTop").innerHTML=tops.map((g,i)=>`<div class="row" style="grid-template-columns:28px minmax(0,1fr) auto" data-tip="${ta(tipHead(esc(g.n))+tipRow(catColor(g.cat),"Times",g.c)+tipRow(catColor(g.cat),"Total",peso(g.t))+tipRow(catColor(g.cat),"Average",peso(g.t/g.c)))}"><div class="note" style="font-weight:700">${i+1}</div><div class="c"><b>${esc(g.n)}</b><small>${esc(g.cat)} · ${g.c}× · avg ${peso(g.t/g.c)}</small></div><div class="amt">${peso(g.t)}</div></div>`).join("");
+  $("patTop").innerHTML=tops.map((g,i)=>`<div class="row" data-item="${esc(normItem(g.n)||"")}" data-itemn="${esc(g.n)}" role="button" style="grid-template-columns:28px minmax(0,1fr) auto" data-tip="${ta(tipHead(esc(g.n))+tipRow(catColor(g.cat),"Times",g.c)+tipRow(catColor(g.cat),"Total",peso(g.t))+tipRow(catColor(g.cat),"Average",peso(g.t/g.c)))}"><div class="note" style="font-weight:700">${i+1}</div><div class="c"><b>${esc(g.n)}</b><small>${esc(g.cat)} · ${g.c}× · avg ${peso(g.t/g.c)}</small></div><div class="amt">${peso(g.t)}</div></div>`).join("");
 
   // needs vs wants by month
   const nwM=last12.map(m=>{ const l=ex.filter(t=>t.date.startsWith(m)); const need=sum(l.filter(isNeed),t=>t.amount); return {m,need,want:sum(l,t=>t.amount)-need}; });
@@ -2227,7 +2259,7 @@ S.live=[]; S.histDocs=[];
 function mergeTx(){
   const hist=S.histDocs.flatMap(d=>(Array.isArray(d.entries)?d.entries:[]).map(e=>({...e,who:NICK(e.who),amount:Number(e.amount)||0,_hist:d.id})));
   S.txns=[...S.live,...hist];
-  INC_CATS=[...new Set([...INC_BASE,...S.txns.filter(t=>!isExp(t)).map(t=>t.category).filter(Boolean)])];
+  INC_CATS=[...new Set([...INC_BASE,...S.txns.filter(t=>!isExpRaw(t)).map(t=>t.category).filter(Boolean)])];
 }
 const histEntries=id=>(S.histDocs.find(d=>d.id===id)?.entries||[]);
 const stripTx=t=>{ const o={...t}; delete o.id; delete o._hist; return o; };
@@ -2274,9 +2306,9 @@ function ypRecap(){
   const last=ex.reduce((m,t)=>t.date>m?t.date:m,""), cut=last?pv+last.slice(4):pv+"-12-31";
   const spend=sum(ex,t=>t.amount), spendPrev=sum(exPrev.filter(t=>t.date<=cut),t=>t.amount);
   const cats={}; ex.forEach(t=>{ cats[t.category||"Other"]=(cats[t.category||"Other"]||0)+t.amount; });
-  const top=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6), mx=top.length?top[0][1]:1;
+  const top=Object.entries(cats).sort((a,b)=>b[1]-a[1]), mx=top.length?top[0][1]:1;
   const trips={}; ex.filter(t=>t.category==="Travel").forEach(t=>{ const k=(t.note||"Trip").split(/[,(:-]/)[0].trim()||"Trip"; trips[k]=(trips[k]||0)+t.amount; });
-  const tripList=Object.entries(trips).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const tripList=Object.entries(trips).sort((a,b)=>b[1]-a[1]);
   const d=n0!=null&&n1!=null?n1-n0:null, dx=n0!=null&&n1!=null?(n1-biz(s1))-(n0-biz(s0)):null;
   return `<div class="kpis yp-kpis">
     ${kpi(`Net worth, ${s1?mLabel(s1.month,true)+" "+s1.month.slice(0,4):"end of "+yr}`,n1!=null?pesoK(n1):"–",d!=null?`${d>=0?"+":"−"}${pesoK(Math.abs(d))} (${n0?((d/n0)*100).toFixed(0):"–"}%) vs Dec ${pv}`:"add December in Net Worth",d>=0?"pos":"")}
@@ -2285,10 +2317,10 @@ function ypRecap(){
     ${kpi("Travel",pesoK(cats.Travel||0),`${tripList.length} trip${tripList.length===1?"":"s"}`)}
   </div>
   <div class="yp-two">
-    <div class="panel"><div class="ph"><h2>Where ${yr}'s money went</h2><span>top categories</span></div>
-      ${top.map(([c,v])=>`<div class="yp-bar"><span>${esc(c)}</span><div><i style="width:${(v/mx*100).toFixed(1)}%;background:${catColor(c)}"></i></div><b>${pesoK(v)}</b></div>`).join("")||`<p class="note">No entries yet.</p>`}</div>
+    <div class="panel"><div class="ph"><h2>Where ${yr}'s money went</h2><span>tap to see every expense</span></div>
+      ${top.map(([c,v])=>`<div class="yp-bar" data-catyr="${esc(c)}" data-yr="${yr}" role="button"><span>${esc(c)}</span><div><i style="width:${(v/mx*100).toFixed(1)}%;background:${catColor(c)}"></i></div><b>${pesoK(v)}</b></div>`).join("")||`<p class="note">No entries yet.</p>`}</div>
     <div class="panel"><div class="ph"><h2>${yr} trips</h2><span>from Travel entries</span></div>
-      ${tripList.map(([n,v])=>`<div class="yp-row"><span>${esc(n)}</span><b>${peso(v)}</b></div>`).join("")||`<p class="note">No trips logged.</p>`}</div>
+      ${tripList.map(([n,v])=>`<div class="yp-row" data-trip="${esc(n)}" data-yr="${yr}" role="button"><span>${esc(n)}</span><b>${peso(v)}</b></div>`).join("")||`<p class="note">No trips logged.</p>`}</div>
   </div>`;
 }
 function ypList(sec,opts={}){
@@ -2572,12 +2604,61 @@ function catDetailHTML(list,label,period,closeAttr){
     <div class="det-list">${rows.map(t=>`<div class="det-row"><span class="d">${mLabel(String(t.date).slice(0,7),true)} ${Number(String(t.date).slice(8,10))}${String(t.date).slice(0,4)!==String(THIS_MONTH).slice(0,4)?` ’${String(t.date).slice(2,4)}`:""}</span><span class="n">${esc(t.note||t.category||"")}${isOthers?` <em>${esc(t.category||"")}</em>`:""}</span><span class="w ${esc(t.who||"Joint")}">${esc(t.who||"Joint")}</span><b>${peso(t.amount)}</b></div>`).join("")}</div>`;
 }
 document.addEventListener("click",e=>{
-  const ds=e.target.closest("[data-detsort]"); if(ds){ S.detSort=ds.dataset.detsort; render(); return; }
-  const sg=e.target.closest("#patPie [data-seg]"); if(sg){ S.patSel=S.patSel===sg.dataset.seg?null:sg.dataset.seg; renderPatterns(); const d=$("patDetail"); if(S.patSel&&d) d.scrollIntoView({behavior:"smooth",block:"nearest"}); return; }
-  const so=e.target.closest("#ovDonut [data-seg]"); if(so){ S.donutSel=S.donutSel===so.dataset.seg?null:so.dataset.seg; renderHome(); const d=$("ovDetail"); if(S.donutSel&&d) d.scrollIntoView({behavior:"smooth",block:"nearest"}); return; }
+  const ds=e.target.closest("[data-detsort]"); if(ds){ S.detSort=ds.dataset.detsort; if(S.modal) drawModal(); else render(); return; }
+
   if(e.target.closest("[data-detclose=pat]")){ S.patSel=null; renderPatterns(); return; }
   if(e.target.closest("[data-detclose=ov]")){ S.donutSel=null; renderHome(); return; }
 });
+
+
+/* ===== category breakdown modal + one-time items ===== */
+try{ S.exOne=localStorage.getItem("bt-exone")==="1"; }catch(e){ S.exOne=false; }
+function periodLabel(ms){ const a=[...ms].sort(); if(!a.length) return ""; const f=m=>`${mLabel(m,true)} ’${m.slice(2,4)}`; return a.length===1?mLabel(a[0]):`${f(a[0])} to ${f(a.at(-1))}`; }
+function openCat(c,src){
+  if(src==="pat"){ const ms=new Set(S.patMonths||[]); S.modal={label:c,period:periodLabel(ms),color:catColor(c),pred:t=>ms.has(String(t.date).slice(0,7))&&(t.category||"Uncategorized")===c}; }
+  else if(src==="ov"){ const k=S.month; S.modal={label:c,period:mLabel(k),color:catColor(c),pred:t=>String(t.date).slice(0,7)===k&&(t.category||"Uncategorized")===c}; }
+  else if(src==="cmp"){ const d=S.cmpData; S.modal={label:c,period:d.label,color:"#2F55E4",showCat:true,pred:t=>d.Aset.has(String(t.date).slice(0,7))&&d.grpOf(t.category)===c}; }
+  else if(src==="bud"){ const Y=S.budView!=="month", yr=String(S.month).slice(0,4), k=S.month; S.modal={label:c,period:Y?yr:mLabel(k),color:catColor(c),pred:t=>(Y?String(t.date).startsWith(yr):String(t.date).slice(0,7)===k)&&(t.category||"Uncategorized")===c}; }
+  drawModal();
+}
+function drawModal(){
+  let m=$("catModal"); if(!S.modal){ if(m) m.hidden=true; document.body.classList.remove("modal-open"); return; }
+  if(!m){ m=document.createElement("div"); m.id="catModal"; m.className="cmodal"; m.innerHTML='<div class="cm-bg" data-cmclose></div><div class="cm-box" role="dialog" aria-modal="true"></div>'; document.body.appendChild(m); }
+  const M=S.modal, all=S.txns.filter(t=>isExpRaw(t)&&M.pred(t)), act=all.filter(t=>!(S.exOne&&isOneOff(t))), tot=sum(act,t=>t.amount), one=all.filter(isOneOff);
+  const rows=[...all].sort((a,b)=>S.detSort==="date"?String(b.date).localeCompare(String(a.date)):b.amount-a.amount);
+  const groups={}; act.forEach(t=>{ const k=(t.note||"(no note)").trim(); (groups[k]=groups[k]||{n:0,v:0}); groups[k].n++; groups[k].v+=t.amount; });
+  const gtop=Object.entries(groups).filter(([,g])=>g.n>1).sort((a,b)=>b[1].v-a[1].v).slice(0,6);
+  const yr=String(THIS_MONTH).slice(0,4);
+  m.querySelector(".cm-box").innerHTML=`<div class="cm-head"><div><h2><span class="dot" style="background:${M.color}"></span>${esc(M.label)}</h2><p>${esc(M.period)} · ${act.length} expense${act.length===1?"":"s"}${S.exOne&&one.length?` · ${one.length} one-time item${one.length===1?"":"s"} left out`:""}</p></div><b class="cm-tot">${peso(tot)}</b><button type="button" class="icon-btn" data-cmclose aria-label="Close">✕</button></div>
+    <div class="cm-ctl"><div class="seg" style="width:auto"><button type="button" data-detsort="amount" aria-pressed="${S.detSort==="amount"}">Biggest first</button><button type="button" data-detsort="date" aria-pressed="${S.detSort==="date"}">Newest first</button></div>${act.length?`<span class="note">average ${peso(tot/act.length)} each</span>`:""}</div>
+    ${gtop.length?`<div class="det-groups">${gtop.map(([k,g])=>`<div><b>${esc(k)}</b><span>${g.n} entries · ${peso(g.v)}</span></div>`).join("")}</div>`:""}
+    <div class="det-list">${rows.length?rows.map(t=>{ const o=isOneOff(t), off=S.exOne&&o; return `<div class="det-row ${off?"off":""}"><span class="d">${mLabel(String(t.date).slice(0,7),true)} ${Number(String(t.date).slice(8,10))}${String(t.date).slice(0,4)!==yr?` ’${String(t.date).slice(2,4)}`:""}</span><span class="n">${esc(t.note||t.category||"")}${M.showCat?` <em>${esc(t.category||"")}</em>`:""}</span><button type="button" class="oo ${o?"on":""}" data-oneoff="${esc(t.id)}" data-hist="${esc(t._hist||"")}" title="Mark as a one-time item you can leave out of insights">${o?"One-time":"Mark one-time"}</button><b>${peso(t.amount)}</b></div>`; }).join(""):`<p class="note" style="padding:14px">Nothing here.</p>`}</div>`;
+  m.hidden=false; document.body.classList.add("modal-open");
+}
+function renderOneOffTog(){
+  const b=$("oneOffTog"); if(!b) return; const show=["overview","patterns","activity","budget"].includes(S.tab);
+  const yr=String(S.month||THIS_MONTH).slice(0,4), list=S.txns.filter(t=>isOneOff(t)&&String(t.date).startsWith(yr)).sort((a,c)=>c.amount-a.amount);
+  if(!show||!list.length){ b.hidden=true; return; }
+  b.hidden=false; b.setAttribute("aria-pressed",String(S.exOne));
+  b.innerHTML=`<span class="sw"><i></i></span><span><b>${S.exOne?"One-time items left out":"Including one-time items"}</b><small>${list.slice(0,3).map(t=>esc(t.note||t.category)).join(", ")}${list.length>3?` +${list.length-3}`:""} · ${peso(sum(list,t=>t.amount))}</small></span>`;
+}
+document.addEventListener("click",async e=>{
+  if(e.target.closest("#oneOffTog")){ S.exOne=!S.exOne; try{localStorage.setItem("bt-exone",S.exOne?"1":"0")}catch(_){} render(); if(S.modal) drawModal(); return; }
+  if(e.target.closest("[data-cmclose]")){ S.modal=null; drawModal(); return; }
+  const tr=e.target.closest("[data-trend]"); if(tr){ openCat(tr.dataset.trend,"pat"); return; }
+  const cm=e.target.closest("[data-catm]"); if(cm){ openCat(cm.dataset.catm,"ov"); return; }
+  const cy=e.target.closest("[data-catyr]"); if(cy){ const c=cy.dataset.catyr, y=cy.dataset.yr; S.modal={label:c,period:y,color:catColor(c),pred:t=>String(t.date).startsWith(y)&&(t.category||"Other")===c}; drawModal(); return; }
+  const tp=e.target.closest("[data-trip]"); if(tp){ const n=tp.dataset.trip, y=tp.dataset.yr; S.modal={label:n,period:`${y} · Travel`,color:catColor("Travel"),pred:t=>String(t.date).startsWith(y)&&t.category==="Travel"&&(((t.note||"Trip").split(/[,(:-]/)[0].trim()||"Trip")===n)}; drawModal(); return; }
+  const it=e.target.closest("#patTop [data-itemn]"); if(it){ const k=it.dataset.item, n=it.dataset.itemn, ms=new Set(S.patMonths||[]); S.modal={label:n,period:periodLabel(ms),color:"#2F55E4",showCat:true,pred:t=>ms.has(String(t.date).slice(0,7))&&(k?normItem(t.note)===k:(t.note||t.category)===n)}; drawModal(); return; }
+  const cg=e.target.closest("[data-cmpgrp]"); if(cg){ openCat(cg.dataset.cmpgrp,"cmp"); return; }
+  const dn=e.target.closest("#ovDonut [data-donut],#ovDonut [data-seg]"); if(dn){ e.stopImmediatePropagation(); openCat(dn.dataset.donut||dn.dataset.seg,"ov"); return; }
+  const bn=e.target.closest("#bRows .brow .n"); if(bn){ const nm=bn.textContent.trim(); if(nm&&nm!=="Total") openCat(nm,"bud"); return; }
+  const oo=e.target.closest("[data-oneoff]"); if(oo){ const id=oo.dataset.oneoff, h=oo.dataset.hist, t=S.txns.find(x=>x.id===id&&(x._hist||"")===h); if(!t) return; const val=!isOneOff(t);
+    const ok = h ? await write(db=>db.doc("history/"+h).update({entries:histEntries(h).map(x=>x.id===id?{...x,oneoff:val}:x)}),val?"Marked one-time":"No longer one-time")
+                 : await write(db=>db.doc("txns/"+id).update({oneoff:val}),val?"Marked one-time":"No longer one-time");
+    if(ok){ t.oneoff=val; drawModal(); render(); } return; }
+},true);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.modal){ S.modal=null; drawModal(); } if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("[data-trend]")){ e.preventDefault(); openCat(e.target.dataset.trend,"pat"); } });
 
 /* ================= boot ================= */
 let start=(location.hash||"").slice(1); if(start==="goals") start="yearplan"; if(!TABS.includes(start)){ try{ start=localStorage.getItem("ledger-tab")||""; }catch(e){} }
