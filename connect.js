@@ -171,19 +171,25 @@
       } catch (e) { rows = await inboxJsonp(sheet); } inboxSay(`Connected · checked ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`); if (rows.length < 2) return 0;
       const H = rows[0].map(h => h.trim().toLowerCase()), col = k => H.indexOf(k);
       const done = new Set(inbox.done || []);
-      const add = [];
+      const add = [], sig = { ...(inbox.sig || {}) }; let upd = 0;
       rows.slice(1).forEach(c => {
-        const id = (c[col("id")] || "").trim(); if (!id || done.has(id)) return;
+        const id = (c[col("id")] || "").trim(); if (!id) return;
         const amount = Number(String(c[col("amount")] || "").replace(/[^0-9.\-]/g, "")), date = isoDay(c[col("date")]);
         if (!amount || !date) return;
         const type = /income/i.test(c[col("type")] || "") ? "income" : "expense";
-        add.push({ id, data: { type, date, amount: Math.abs(amount), category: (c[col("category")] || "Miscellaneous").trim(), who: (c[col("who")] || "Joint").trim(), note: (c[col("note")] || "").trim(), nw: "Need", source: "Claude", createdAt: Date.now() } });
+        const f = { type, date, amount: Math.abs(amount), category: (c[col("category")] || "Miscellaneous").trim(), who: (c[col("who")] || "Joint").trim(), note: (c[col("note")] || "").trim() };
+        const sg = [f.type, f.date, f.amount, f.category, f.who, f.note].join("|"), docId = id.replace(/[^A-Za-z0-9_-]/g, "-");
+        if (!done.has(id)) { sig[id] = sg; add.push({ id, data: { ...f, nw: "Need", source: "Claude", createdAt: Date.now() } }); return; }
+        /* a row Claude corrected in the sheet: apply the change once */
+        const cur = coll("txns").get(docId); if (!cur) return;
+        const prev = sig[id] || [cur.type, cur.date, cur.amount, cur.category, cur.who, cur.note].join("|");
+        if (prev !== sg) { sig[id] = sg; upd++; add.push({ id, data: { ...cur, ...f } }); } else if (!sig[id]) sig[id] = sg;
       });
       if (!add.length) return 0;
       const now = new Date().toISOString();
       const docs = add.map(x => ({ collection: "txns", id: x.id.replace(/[^A-Za-z0-9_-]/g, "-"), data: x.data, updated_at: now }));
       add.forEach(x => done.add(x.id));
-      docs.push({ collection: "settings", id: "inbox", data: { ...inbox, done: [...done], updatedAt: Date.now() }, updated_at: now });
+      docs.push({ collection: "settings", id: "inbox", data: { ...inbox, done: [...done], sig, updatedAt: Date.now() }, updated_at: now });
       const { error } = await sb.from("docs").upsert(docs); if (error) { inboxSay("Couldn't save entries"); return 0; }
       docs.forEach(x => { coll(x.collection).set(x.id, x.data); emit(x.collection, x.id); });
       return add.length;
